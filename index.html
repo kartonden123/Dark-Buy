@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Dark Buy — анонимная доска заказов</title>
 <script>document.documentElement.dataset.theme=(function(){try{return localStorage.getItem('dbuy_theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){return 'light'}})();</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111014'/%3E%3Cpath d='M20 22h24l2.4 24.6a2 2 0 0 1-2 2.2H19.6a2 2 0 0 1-2-2.2L20 22z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M25 22v-5a7 7 0 0 1 14 0v5' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#111014">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,6 +23,9 @@
     --head:rgba(255,255,255,.85);
     --shadow:0 1px 2px rgba(16,24,40,.04);
     --shadow-lg:0 16px 40px -12px rgba(16,24,40,.18);
+    color-scheme:light;
+    --glass:rgba(255,255,255,.72);
+    --glass-line:rgba(23,24,28,.08);
     --r:14px;
     --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
   }
@@ -31,6 +37,10 @@
     --head:rgba(11,12,16,.85);
     --shadow:0 1px 2px rgba(0,0,0,.3);
     --shadow-lg:0 16px 40px -12px rgba(0,0,0,.6);
+    color-scheme:dark;
+    --glass:rgba(11,12,16,.66);
+    --glass-line:rgba(244,244,245,.08);
+  --shadow-lg:0 16px 40px -12px rgba(0,0,0,.6);
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -38,7 +48,7 @@
   ::selection{background:var(--violet);color:var(--bg2)}
   a{color:var(--violet);text-decoration:none}
   h1,h2,h3{letter-spacing:-.015em}
-  header{position:sticky;top:0;z-index:50;background:var(--head);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  header{position:sticky;top:0;z-index:50;background:var(--glass);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border-bottom:1px solid var(--glass-line)}
   .topbar{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:16px;height:56px}
   .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16.5px;color:var(--txt);cursor:pointer;white-space:nowrap;user-select:none;letter-spacing:-.01em}
   .logo .mark{width:28px;height:28px;border-radius:8px;background:var(--violet);color:var(--bg2);display:inline-flex;align-items:center;justify-content:center;flex:none}
@@ -80,7 +90,7 @@
   .field label{display:block;font-size:12.5px;font-weight:600;color:var(--dim);margin-bottom:6px}
   .field label b{color:var(--red);font-weight:600}
   input,select,textarea{
-    width:100%;font-family:var(--sans);font-size:14px;color:var(--txt);
+    color-scheme:inherit;accent-color:var(--txt);    width:100%;font-family:var(--sans);font-size:14px;color:var(--txt);
     background:var(--bg2);border:1px solid var(--line);border-radius:10px;
     padding:9px 12px;outline:none;transition:border-color .15s,box-shadow .15s;
   }
@@ -88,6 +98,8 @@
   input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(23,24,28,.12)}
   html[data-theme="dark"] input:focus,html[data-theme="dark"] select:focus,html[data-theme="dark"] textarea:focus{box-shadow:0 0 0 3px rgba(244,244,245,.15)}
   textarea{resize:vertical;min-height:74px}
+  option{background:var(--bg2);color:var(--txt)}
+  input[type=checkbox],input[type=radio]{accent-color:var(--txt);width:auto}
   select{
     appearance:none;-webkit-appearance:none;
     background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -221,7 +233,7 @@
   .overlay.open{opacity:1;pointer-events:auto}
   .modal{
     width:100%;max-width:540px;max-height:92vh;overflow-y:auto;position:relative;
-    background:var(--bg2);border:1px solid var(--line);border-radius:16px;
+    background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border-color:var(--glass-line);box-shadow:var(--shadow-lg);border:1px solid var(--line);border-radius:16px;
     box-shadow:var(--shadow-lg);padding:24px;
     transform:translateY(10px) scale(.99);transition:transform .2s;
   }
@@ -266,11 +278,17 @@
   footer .disc{color:var(--red);border:none;display:inline-block;padding:8px 14px;border-radius:10px;background:rgba(63,63,70,.05);margin-bottom:12px;font-weight:500}
   html[data-theme="dark"] footer .disc{background:rgba(161,161,170,.08)}
   .view{display:none}
-  .view.on{display:block}
+  .view.on{display:block;animation:viewIn .3s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .conn{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--dim);white-space:nowrap;user-select:none}
+  .conn .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
+  .conn.on{color:var(--txt)}
+  .conn.on .dot{background:var(--txt);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
   .bottombar{
     position:fixed;left:0;right:0;bottom:0;z-index:70;
-    background:var(--head);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    border-top:1px solid var(--line);
+    background:var(--glass);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+    border-top:1px solid var(--glass-line);
     display:flex;justify-content:space-around;align-items:stretch;
     padding:6px 10px calc(6px + env(safe-area-inset-bottom));
   }
@@ -316,6 +334,9 @@
       <button data-v="how">Как это работает</button>
       <button data-v="sec">Безопасность</button>
     </nav>
+    <div class="spacer"></div>
+    <span class="conn" id="conn"><span class="dot"></span><span id="conn-txt">демо</span></span>
+    <button id="theme-btn" aria-label="Тема"></button>
   </div>
 </header>
 
@@ -1309,6 +1330,29 @@ if(!user)setTimeout(openAuth,700);
   };
   sync();
 })();
+function setConn(on){
+  var el=document.getElementById('conn');
+  if(!el)return;
+  el.classList.toggle('on',!!on);
+  document.getElementById('conn-txt').textContent=on?'онлайн':'демо';
+}
+function initRealtime(){
+  if(!sb||sb._rt)return;
+  try{
+    var ch=sb.channel('db-rt');
+    ch.on('postgres_changes',{event:'*',schema:'public',table:'db_orders'},function(){syncOrders()})
+      .on('postgres_changes',{event:'*',schema:'public',table:'db_txns'},function(){loadTxns()})
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'db_msgs'},function(p){
+        var o=orders.find(function(x){return x.id===p.new.order_id});
+        if(o&&!isMock(o)){
+          o.chat.push({from:p.new.sender,text:p.new.body,at:new Date(p.new.created_at).getTime()});
+          if(modalOrderId===o.id)renderChat(o);
+        }
+      });
+    ch.subscribe(function(st){setConn(st==='SUBSCRIBED')});
+    sb._rt=ch;
+  }catch(e){}
+}
 (async function boot(){
   if(sb){
     try{
@@ -1316,6 +1360,8 @@ if(!user)setTimeout(openAuth,700);
       if(s.data&&s.data.session)uid=s.data.session.user.id;
     }catch(e){}
     await refreshProfile();
+    try{await sb.from('db_msgs').delete().lt('created_at',new Date(Date.now()-86400000).toISOString())}catch(e){}
+    initRealtime();
   }
   await syncOrders();
   await loadTxns();
