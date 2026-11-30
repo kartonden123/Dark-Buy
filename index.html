@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>DARK_BUY // анонимная доска заказов</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
     --bg:#0a0a0f; --bg2:#0e0e16; --bg3:#12121d; --line:#1e1e2e;
@@ -15,6 +16,7 @@
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{background:var(--bg);color:var(--txt);font-family:var(--mono);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   ::selection{background:var(--violet);color:#fff}
   a{color:var(--green);text-decoration:none}
   body::before{
@@ -250,6 +252,25 @@
   footer .disc::before{content:"[!] ";color:var(--red)}
   .view{display:none}
   .view.on{display:block}
+  .bottombar{
+    position:fixed;left:0;right:0;bottom:0;z-index:70;
+    background:rgba(10,10,15,.95);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;align-items:stretch;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+  .bottombar button{
+    font-family:var(--mono);background:none;border:1px solid transparent;color:var(--dim);
+    cursor:pointer;border-radius:2px;padding:5px 6px;font-size:10px;letter-spacing:.5px;
+    display:flex;flex-direction:column;align-items:center;gap:3px;text-transform:uppercase;flex:1;max-width:140px;
+  }
+  .bottombar button .ic{font-size:17px;line-height:1}
+  .bottombar button:hover{color:var(--txt)}
+  .bottombar button.on{color:var(--green);border-color:rgba(34,255,136,.3);background:rgba(34,255,136,.06)}
+  .bottombar button.on .ic{color:var(--green)}
+  .bottombar button.plus .ic{color:var(--violet)}
+  .bottombar button.plus.on{color:var(--violet);border-color:rgba(139,92,246,.4);background:rgba(139,92,246,.07)}
+  .bottombar button.plus.on .ic{color:var(--violet)}
   @media (max-width:760px){
     .topbar{flex-wrap:wrap;height:auto;padding:10px 12px 6px;gap:8px}
     nav{margin-left:-4px;width:100%;order:3}
@@ -475,6 +496,14 @@
   <div class="modal" id="modal"></div>
 </div>
 <div id="toast"></div>
+
+<div class="bottombar" id="bottombar">
+  <button data-v="home"><span class="ic">⌂</span>Главная</button>
+  <button data-v="feed"><span class="ic">▤</span>Заказы</button>
+  <button data-v="create" class="plus"><span class="ic">＋</span>Создать</button>
+  <button data-v="profile"><span class="ic">◉</span>Аккаунт</button>
+</div>
+
 <div class="overlay" id="auth-overlay">
   <div class="modal auth-card" id="auth-modal"></div>
 </div>
@@ -509,21 +538,87 @@ var ST={pending:['Ожидает','st-pending'],working:['В работе','st-w
 var PAY={cash:'НАЛИЧНЫЕ',crypto:'КРИПТА',dc:'DARKCOINS'};
 var TIME={lesson:'во время урока',break:'на перемене',exact:'точное время'};
 
-var LS_U='dbuy_user',LS_O='dbuy_orders';
+var LS_U='dbuy_user',LS_M='dbuy_mock';
+var SUPA_URL='https://jnpndtlpsucsxhzjzqnl.supabase.co';
+var SUPA_KEY='sb_publishable_2ECP-xx_9h7EX9sKKCPS8w_CtQdB9sr';
+var sb=null,uid=null,dbOrders=[],dbTxns=[],mockOrders=[];
 var user=null,orders=[],modalOrderId=null,myTabCur='created',regAv=null,stars=0;
 var draft={pay:'cash',coin:'XMR',urgent:false};
 
-function load(){
+function initSb(){
+  if(window.supabase&&window.supabase.createClient){
+    try{sb=window.supabase.createClient(SUPA_URL,SUPA_KEY)}catch(e){sb=null}
+  }
+}
+function loadLocal(){
   try{user=JSON.parse(localStorage.getItem(LS_U))}catch(e){user=null}
-  try{orders=JSON.parse(localStorage.getItem(LS_O))}catch(e){orders=null}
-  if(!Array.isArray(orders)){orders=seedOrders();saveOrders()}
+  try{mockOrders=JSON.parse(localStorage.getItem(LS_M))}catch(e){mockOrders=null}
+  if(!Array.isArray(mockOrders)){mockOrders=seedOrders();saveMock()}
 }
 function saveUser(){localStorage.setItem(LS_U,JSON.stringify(user))}
-function saveOrders(){localStorage.setItem(LS_O,JSON.stringify(orders))}
+function saveMock(){localStorage.setItem(LS_M,JSON.stringify(mockOrders))}
+function rebuild(){orders=dbOrders.concat(mockOrders).sort(function(a,b){return b.createdAt-a.createdAt})}
+function isMock(o){return String(o.id).indexOf('mock-')===0}
+async function sha256(t){
+  var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+  return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
+}
+async function syncOrders(){
+  if(!sb)return;
+  try{
+    var res=await sb.from('db_orders').select('*').order('created_at',{ascending:false}).limit(200);
+    if(!res.error&&Array.isArray(res.data)){
+      dbOrders=res.data.map(function(o){return{
+        id:o.id,title:o.title,desc:o.descr||'',klass:o.klass,room:o.room||'',
+        timeMode:o.time_mode,lesson:o.lesson||1,after:o.after_lesson||4,exactTime:o.exact_time||'12:00',
+        price:+o.price,unit:o.unit,pay:o.pay,coin:o.coin||null,
+        dropPoint:o.drop_point||null,dropWhen:o.drop_when||null,
+        urgent:!!o.urgent,status:o.status,author:o.author,takenBy:o.taken_by||null,
+        createdAt:new Date(o.created_at).getTime(),review:null,chat:[],db:true
+      }});
+      rebuild();
+      if($('#v-feed').classList.contains('on'))renderFeed();
+      if($('#v-my').classList.contains('on'))renderMy();
+      updateStats();
+      if(modalOrderId){var o=orders.find(function(x){return x.id===modalOrderId});if(o&&!isMock(o)){await loadMsgs(o);renderChat(o)}}
+    }
+  }catch(e){}
+}
+async function loadMsgs(o){
+  if(!sb||isMock(o))return;
+  try{
+    await sb.from('db_msgs').delete().lt('created_at',new Date(now()-86400000).toISOString());
+    var res=await sb.from('db_msgs').select('*').eq('order_id',o.id).order('created_at',{ascending:true}).limit(200);
+    if(!res.error&&Array.isArray(res.data))
+      o.chat=res.data.map(function(m){return{from:m.sender,text:m.body,at:new Date(m.created_at).getTime()}})
+        .filter(function(m){return now()-m.at<86400000});
+  }catch(e){}
+}
+async function dbOrderUpdate(o,fields){
+  if(!sb||isMock(o))return;
+  try{await sb.from('db_orders').update(fields).eq('id',o.id)}catch(e){}
+}
+async function refreshProfile(){
+  if(!sb||!user)return;
+  try{
+    var res=await sb.from('db_profiles').select('*').eq('nick',user.nick).maybeSingle();
+    if(res.data){user.balance=res.data.balance||0;saveUser()}
+  }catch(e){}
+}
+async function loadTxns(){
+  if(!sb||!user)return;
+  try{
+    var res=await sb.from('db_txns').select('*').eq('nick',user.nick).order('created_at',{ascending:false}).limit(50);
+    if(!res.error&&Array.isArray(res.data)){
+      dbTxns=res.data.map(function(x){return{t:new Date(x.created_at).getTime(),l:x.label,v:x.val}});
+      if($('#v-wallet').classList.contains('on'))renderWallet();
+    }
+  }catch(e){}
+}
 
 function seedOrders(){
   var t=now(),m=60000,h=3600000;
-  var mk=function(o,i){o.id='ord-'+(t+i);if(!o.status)o.status='pending';o.createdAt=t-(i+1)*h;if(!o.chat)o.chat=[];o.review=o.review||null;o.urgent=!!o.urgent;o.takenBy=o.takenBy||null;return o};
+  var mk=function(o,i){o.id='mock-'+(t+i);if(!o.status)o.status='pending';o.createdAt=t-(i+1)*h;if(!o.chat)o.chat=[];o.review=o.review||null;o.urgent=!!o.urgent;o.takenBy=o.takenBy||null;return o};
   return [
     mk({title:'Сок (яблоко) в 6 Б к 3 уроку',desc:'Маленькую, с трубочкой. Тихо у двери, не светить пакет.',klass:'6Б',room:'каб. 214 / 2 этаж',timeMode:'lesson',lesson:3,price:80,unit:'rub',pay:'cash',dropPoint:'подоконник у кабинета 214',dropWhen:'перемена после 2 урока',author:'null_sector',chat:[
       {from:'null_sector',text:'сок Apple маленький, без сахара',at:t-50*m},
@@ -577,7 +672,7 @@ function go(v){
   var views=document.querySelectorAll('.view');
   for(var i=0;i<views.length;i++)views[i].classList.remove('on');
   $('#v-'+v).classList.add('on');
-  var bs=document.querySelectorAll('#nav button');
+  var bs=document.querySelectorAll('#nav button,#bottombar button');
   for(var k=0;k<bs.length;k++)bs[k].classList.toggle('on',bs[k].getAttribute('data-v')===v);
   window.scrollTo(0,0);
   if(v==='feed')renderFeed();
@@ -588,7 +683,7 @@ function go(v){
   if(v==='home')updateStats();
 }
 (function(){
-  var bs=document.querySelectorAll('#nav button');
+  var bs=document.querySelectorAll('#nav button,#bottombar button');
   for(var i=0;i<bs.length;i++)bs[i].onclick=function(){go(this.getAttribute('data-v'))};
 })();
 
@@ -646,9 +741,9 @@ function renderFeed(){
 function purgeChat(o){
   var before=o.chat.length;
   o.chat=o.chat.filter(function(m){return now()-m.at<86400000});
-  if(o.chat.length!==before)saveOrders();
+  if(o.chat.length!==before&&isMock(o))saveMock();
 }
-function openOrder(id){
+async function openOrder(id){
   var o=orders.find(function(x){return x.id===id});if(!o)return;
   modalOrderId=id;
   purgeChat(o);
@@ -656,6 +751,8 @@ function openOrder(id){
   $('#overlay').classList.add('open');
   typeInto($('#pay-line'),payStatusText(o),18);
   renderChat(o);
+  await loadMsgs(o);
+  if(modalOrderId===id)renderChat(o);
 }
 function closeModal(){$('#overlay').classList.remove('open');modalOrderId=null}
 function payStatusText(o){
@@ -731,30 +828,37 @@ function renderChat(o){
   }).join('');
   box.scrollTop=box.scrollHeight;
 }
-function sendMsg(){
+async function sendMsg(){
   var o=orders.find(function(x){return x.id===modalOrderId});if(!o)return;
   if(!user){toast('сначала войди в аккаунт',true);return}
   var inp=$('#chat-inp'),v=inp.value.trim();if(!v)return;
-  o.chat.push({from:user.nick,text:v,at:now()});saveOrders();
+  o.chat.push({from:user.nick,text:v,at:now()});
+  if(isMock(o))saveMock();
+  else if(sb){try{await sb.from('db_msgs').insert({order_id:o.id,sender:user.nick,body:v})}catch(e){}}
   inp.value='';renderChat(o);
 }
 function takeOrder(){
   var o=orders.find(function(x){return x.id===modalOrderId});if(!o)return;
   if(!user){openAuth();return}
-  o.status='working';o.takenBy=user.nick;saveOrders();
+  o.status='working';o.takenBy=user.nick;
+  if(isMock(o))saveMock();
+  dbOrderUpdate(o,{status:'working',taken_by:user.nick});
   drawModal(o);typeInto($('#pay-line'),payStatusText(o),18);renderChat(o);
   toast('заказ взят · исполнитель: '+user.nick);
   updateStats();renderFeed();
 }
 function setStatus(st){
   var o=orders.find(function(x){return x.id===modalOrderId});if(!o)return;
-  o.status=st;saveOrders();drawModal(o);typeInto($('#pay-line'),payStatusText(o),18);renderChat(o);
+  o.status=st;if(isMock(o))saveMock();
+  dbOrderUpdate(o,{status:st});
+  drawModal(o);typeInto($('#pay-line'),payStatusText(o),18);renderChat(o);
   toast('статус: '+ST[st][0]);
   renderFeed();updateStats();
 }
 function confirmOrder(){
   var o=orders.find(function(x){return x.id===modalOrderId});if(!o)return;
-  o.status='confirmed';saveOrders();
+  o.status='confirmed';if(isMock(o))saveMock();
+  dbOrderUpdate(o,{status:'confirmed'});
   stars=0;
   $('#modal').innerHTML='<button class="mclose" onclick="closeModal()">✕</button>'+
     '<h3>Сделка закрыта</h3><div class="sub">заказ: '+statusHTML(o)+'</div>'+
@@ -778,12 +882,16 @@ function sendReview(){
   var o=orders.find(function(x){return x.id===modalOrderId});if(!o)return;
   if(!stars){toast('выбери оценку',true);return}
   o.review={stars:stars,text:$('#rev-txt').value.trim(),from:o.author,at:now()};
-  saveOrders();closeModal();toast('отзыв отправлен. спасибо');
+  if(isMock(o))saveMock();
+  dbOrderUpdate(o,{review_stars:stars,review_text:o.review.text,review_from:o.author,review_at:new Date().toISOString()});
+  closeModal();toast('отзыв отправлен. спасибо');
   renderFeed();
 }
 function cancelOrder(){
   var o=orders.find(function(x){return x.id===modalOrderId});if(!o)return;
-  o.status='cancelled';saveOrders();closeModal();toast('заказ отменён');renderFeed();updateStats();
+  o.status='cancelled';if(isMock(o))saveMock();
+  dbOrderUpdate(o,{status:'cancelled'});
+  closeModal();toast('заказ отменён');renderFeed();updateStats();
 }
 
 function fillClassSelects(){
@@ -846,7 +954,7 @@ function updatePreview(){
   if(draft.pay==='dc')line+='<br>спишется с кошелька в эскроу';
   $('#o-preview').innerHTML=line;
 }
-function submitOrder(){
+async function submitOrder(){
   if(!user){openAuth();return}
   var title=$('#o-title').value.trim();
   var price=parseFloat($('#o-price').value);
@@ -866,9 +974,24 @@ function submitOrder(){
     dropWhen:draft.pay==='cash'?$('#o-drop-when').value.trim():null,
     urgent:draft.urgent,
     status:'pending',author:user.nick,takenBy:null,
-    createdAt:now(),chat:[],review:null
+    createdAt:now(),chat:[],review:null,db:false
   };
-  orders.unshift(o);saveOrders();
+  var saved=false;
+  if(sb){
+    try{
+      var r=await sb.from('db_orders').insert({
+        id:o.id,author:o.author,title:o.title,descr:o.desc,klass:o.klass,room:o.room,
+        time_mode:o.timeMode,lesson:o.lesson,after_lesson:o.after,exact_time:o.exactTime,
+        price:o.price,unit:o.unit,pay:o.pay,coin:o.coin,
+        drop_point:o.dropPoint,drop_when:o.dropWhen,urgent:o.urgent,status:'pending'
+      });
+      saved=!r.error;
+      if(r.error)toast('supabase: '+r.error.message+' — заказ сохранён локально',true);
+    }catch(e){}
+  }
+  o.db=saved;
+  if(saved)dbOrders.unshift(o);else mockOrders.unshift(o);
+  rebuild();
   $('#o-title').value='';$('#o-desc').value='';$('#o-drop').value='';$('#o-drop-when').value='';
   toast('заказ размещён в ленте');
   go('feed');
@@ -887,7 +1010,7 @@ function renderCreateGate(){
 }
 
 function txns(){
-  var t=(user.txns||[]).slice();
+  var t=dbTxns.concat(user.txns||[]);
   for(var i=0;i<orders.length;i++){
     var o=orders[i];
     if(o.takenBy===user.nick&&o.status==='confirmed'&&o.pay==='dc')
@@ -904,6 +1027,7 @@ function renderWallet(){
   $('#w-addr').textContent='DC-адрес: '+DC_ADDR;
   $('#w-qr-addr').textContent=DC_ADDR;
   drawQR($('#w-qr'),DC_ADDR);
+  loadTxns();
   var tx=txns();
   $('#w-txns').innerHTML=tx.length?tx.map(function(x){
     var v=x.v>0?'<span class="plus">+'+x.v+' DC</span>':(x.v<0?'<span class="minus">'+x.v+' DC</span>':'<span style="color:var(--dim)">—</span>');
@@ -945,14 +1069,21 @@ function updTopupQR(){
   $('#tu-addr').textContent=c.addr+' · ≈'+(amt/c.rate).toFixed(c.dec)+' '+coin;
   drawQR($('#tu-qr'),amt+'|'+c.addr);
 }
-function doTopup(rate){
+async function doTopup(rate){
   var amt=parseFloat($('#tu-amt').value);
   if(!amt||amt<=0){toast('укажи сумму',true);return}
   var dc=Math.round(amt/rate);
   user.balance=(user.balance||0)+dc;
   user.txns=user.txns||[];
   user.txns.push({t:now(),l:'пополнение · наличные / закладка',v:+dc});
-  saveUser();closeModal();toast('+'+dc+' DC зачислено');renderWallet();
+  saveUser();
+  if(sb){
+    try{
+      await sb.from('db_txns').insert({nick:user.nick,label:'пополнение · наличные / закладка',val:dc});
+      if(uid)await sb.from('db_profiles').update({balance:user.balance}).eq('user_id',uid);
+    }catch(e){}
+  }
+  closeModal();toast('+'+dc+' DC зачислено');renderWallet();
 }
 
 function myTab(t){
@@ -1011,10 +1142,13 @@ function starStr(n){
   var f=Math.max(0,Math.min(5,Math.round(n)));
   return '<span style="color:var(--amber)">'+'★'.repeat(f)+'<span style="color:var(--dim)">'+'★'.repeat(5-f)+'</span></span>';
 }
-function logout(){localStorage.removeItem(LS_U);user=null;closeModal();go('home');openAuth();toast('сессия стёрта')}
+function logout(){
+  if(sb){try{sb.auth.signOut()}catch(e){}}
+  uid=null;localStorage.removeItem(LS_U);user=null;closeModal();go('home');openAuth();toast('сессия стёрта');
+}
 function wipeMe(){
-  localStorage.removeItem(LS_U);localStorage.removeItem(LS_O);
-  user=null;orders=seedOrders();saveOrders();
+  localStorage.removeItem(LS_U);localStorage.removeItem(LS_M);
+  user=null;uid=null;mockOrders=seedOrders();saveMock();rebuild();renderFeed();updateStats();
   closeModal();closeAuth();go('home');openAuth();toast('все данные удалены из браузера');
 }
 
@@ -1034,16 +1168,57 @@ function drawAuth(){
     '<div class="field"><label>Класс <b>*</b></label><select id="r-class">'+CLASSES.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></div>'+
     '<div class="field"><label>PIN-код <b>*</b> <span style="color:var(--dim)">(4-6 цифр)</span></label><input id="r-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••"></div>'+
     '<button class="btn solid" style="width:100%" onclick="register()">[ Создать анонимный аккаунт ]</button>'+
+    '<button class="btn violet" style="width:100%;margin-top:8px" onclick="loginNick()">войти по нику и PIN</button>'+
     '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="demoLogin()">войти как случайный аноним (демо)</button>';
 }
-function register(){
+function mkLocalUser(nick,klass,pin,av,balance){
+  return {nick:nick,klass:klass,pin:pin,av:av,balance:balance||0,joined:now(),txns:[]};
+}
+async function register(){
   var nick=$('#r-nick').value.trim(),pin=$('#r-pin').value.trim();
   if(!/^[a-zA-Z0-9_]{3,16}$/.test(nick)){toast('ник: 3-16 символов, латиница/цифры/_',true);return}
   if(!/^\d{4,6}$/.test(pin)){toast('PIN: 4-6 цифр',true);return}
-  user={nick:nick,klass:$('#r-class').value,pin:pin,av:regAv,balance:0,joined:now(),txns:[]};
+  var klass=$('#r-class').value,hash=await sha256(pin);
+  if(sb){
+    try{
+      var ex=await sb.from('db_profiles').select('nick').eq('nick',nick).maybeSingle();
+      if(ex.data){toast('такой ник уже занят — придумай другой или войди по PIN',true);return}
+      if(!uid){
+        var au=await sb.auth.signInAnonymously();
+        if(au.error)throw au.error;
+        uid=au.data.user.id;
+      }
+      var ins=await sb.from('db_profiles').insert({user_id:uid,nick:nick,klass:klass,pin_hash:hash,avatar_s:regAv.s,avatar_c:regAv.c,balance:0});
+      if(ins.error)throw ins.error;
+    }catch(e){
+      if(e&&e.message&&String(e.message).indexOf('duplicate')>=0){toast('такой ник уже занят',true);return}
+    }
+  }
+  user=mkLocalUser(nick,klass,pin,regAv,0);
   saveUser();closeAuth();
   toast('аккаунт создан. добро пожаловать, '+nick);
   go('feed');
+  syncOrders();loadTxns();
+}
+async function loginNick(){
+  if(!sb){toast('supabase недоступен',true);return}
+  var nick=$('#r-nick').value.trim(),pin=$('#r-pin').value.trim();
+  if(!/^[a-zA-Z0-9_]{3,16}$/.test(nick)||!/^\d{4,6}$/.test(pin)){toast('заполни ник и PIN',true);return}
+  try{
+    var res=await sb.from('db_profiles').select('*').eq('nick',nick).maybeSingle();
+    if(!res.data){toast('ник не найден',true);return}
+    var hash=await sha256(pin);
+    if(res.data.pin_hash!==hash){toast('неверный PIN',true);return}
+    if(!uid){
+      var au=await sb.auth.signInAnonymously();
+      if(!au.error&&au.data.user)uid=au.data.user.id;
+    }
+    user=mkLocalUser(res.data.nick,res.data.klass,pin,{s:res.data.avatar_s,c:res.data.avatar_c},res.data.balance||0);
+    user.joined=res.data.joined?new Date(res.data.joined).getTime():now();
+    saveUser();closeAuth();
+    toast('вход выполнен: '+nick);
+    go('feed');syncOrders();loadTxns();
+  }catch(e){toast('ошибка входа: '+((e&&e.message)||'неизвестно'),true)}
 }
 function demoLogin(){
   var nicks=['shadow_9A','n0name','byte_kid','x_ray_7V','hush42'];
@@ -1057,13 +1232,27 @@ function showModal(html){
   $('#overlay').classList.add('open');
 }
 
-load();
+initSb();
+loadLocal();
+rebuild();
 fillClassSelects();
 setPay('cash');setCoin('XMR');timeModeChange();
 go('home');
 typeInto($('#slogan-typed'),'Анонимно. Быстро. В твоей школе',45);
 updateStats();
 if(!user)setTimeout(openAuth,700);
+(async function boot(){
+  if(sb){
+    try{
+      var s=await sb.auth.getSession();
+      if(s.data&&s.data.session)uid=s.data.session.user.id;
+    }catch(e){}
+    await refreshProfile();
+  }
+  await syncOrders();
+  await loadTxns();
+  setInterval(syncOrders,30000);
+})();
 </script>
 </body>
 </html>
