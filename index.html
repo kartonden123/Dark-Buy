@@ -414,6 +414,46 @@ html[data-theme="dark"] .bottombar button.plus .ic{color:#f4f4f5}
 .kv .v{flex:1;color:var(--txt);font-weight:500;min-width:0;overflow-wrap:anywhere}
 .big{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--dim)}
 .empty{padding:48px 24px;text-align:center}
+
+/* ===== v2.1 polish ===== */
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.hero h1 .accent{background:linear-gradient(92deg,var(--txt) 30%,#71717a 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html[data-theme="dark"] .hero h1 .accent{background:linear-gradient(92deg,#fafafa 20%,#71717a 95%);-webkit-background-clip:text;background-clip:text}
+.card.hoverable:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.order-card h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.btn.solid{background:linear-gradient(180deg,#2a2a2e,#131316);border-color:#131316}
+html[data-theme="dark"] .btn.solid{background:linear-gradient(180deg,#3a3a42,#232328);border-color:#3a3a42;color:#fafafa}
+.bottombar button{border-radius:12px}
+.bottombar button.on{color:var(--txt);background:var(--bg3)}
+.avatar{box-shadow:0 0 0 1px var(--line)}
+.modal{transform:translateY(14px) scale(.97)}
+.overlay.open .modal{transform:none}
+.feed-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.feed-tools .search{position:relative;flex:1 1 240px;min-width:200px}
+.feed-tools .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--dim);pointer-events:none}
+.feed-tools .search input{padding-left:38px}
+.feed-tools .field{margin:0;flex:0 0 190px}
+.link-btn{font-family:var(--sans);background:none;border:none;color:var(--dim);font-size:13px;font-weight:600;cursor:pointer;padding:9px 12px;border-radius:var(--rs);transition:color .15s,background .15s}
+.link-btn:hover{color:var(--txt);background:var(--bg3)}
+.addr-row{display:flex;align-items:center;gap:8px;justify-content:center;width:100%;max-width:100%}
+.addr-row .addr{flex:1;min-width:0;text-align:left}
+.copy-btn{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg3);color:var(--dim);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:color .15s,border-color .15s;padding:0}
+.copy-btn:hover{color:var(--txt);border-color:var(--dim)}
+.copy-btn.ok{color:var(--green);border-color:var(--green)}
+.copy-btn svg{width:14px;height:14px}
+.pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--rm);overflow:hidden}
+.pstats>div{background:var(--bg2);padding:14px 16px}
+.pstats .n{font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--txt);line-height:1.2}
+.pstats .l{font-size:11.5px;color:var(--dim);margin-top:2px}
+.skel{height:168px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(100deg,var(--bg2) 40%,var(--bg3) 50%,var(--bg2) 60%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.eic{display:block;font-size:26px;margin-bottom:8px;opacity:.5}
+@media (max-width:760px){
+  input,select,textarea,.dd-btn{font-size:16px}
+  .feed{grid-template-columns:1fr}
+  .feed-tools .field{flex:1 1 150px}
+  .pstats{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 </head>
 <body>
@@ -469,6 +509,16 @@ html[data-theme="dark"] .bottombar button.plus .ic{color:#f4f4f5}
 
   <section class="view" id="v-feed">
     <div class="sec-title"><h2>Лента заказов</h2><span class="hint" id="feed-count"></span></div>
+    <div class="feed-tools">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="f-search" placeholder="Поиск: сок, конспект, домашка…"></div>
+      <div class="field"><select id="f-sort">
+        <option value="new">сначала новые</option>
+        <option value="cheap">сначала дешевле</option>
+        <option value="exp">сначала дороже</option>
+        <option value="urgent">сначала срочные</option>
+      </select></div>
+      <button class="link-btn" onclick="resetFilters()">Сбросить</button>
+    </div>
     <div class="filters">
       <div class="field"><label>Класс</label><select id="f-class"><option value="">все</option></select></div>
       <div class="field"><label>Время</label><select id="f-time">
@@ -548,16 +598,17 @@ html[data-theme="dark"] .bottombar button.plus .ic{color:#f4f4f5}
             <button class="btn sm" onclick="openTopup('cash')">Пополнить наличными</button>
             <button class="btn sm violet" onclick="openTopup('crypto')">Пополнить криптой</button>
           </div>
-          <div class="addr" id="w-addr"></div>
+          <div class="addr-row" id="w-addr"></div>
           <div class="typing-line" id="w-typed"></div>
         </div>
         <div class="card qrbox">
           <canvas id="w-qr" width="150" height="150"></canvas>
           <div class="coin">Кошелёк DarkCoins</div>
-          <div class="addr" id="w-qr-addr"></div>
+          <div class="addr-row" id="w-qr-addr"></div>
           <div class="tag v">моковый адрес — не отправляй реальные средства</div>
         </div>
       </div>
+      <div class="pstats" id="w-stats" style="margin-top:20px"></div>
       <div class="card panel" style="margin-top:14px">
         <div class="sec-title" style="margin:0 0 8px"><h2 style="font-size:14px">История транзакций</h2></div>
         <div id="w-txns"></div>
@@ -664,6 +715,14 @@ var fmtD=function(ts){return new Date(ts).toLocaleString('ru-RU',{day:'2-digit',
 function hashStr(s){var h=1779033703;for(var i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function toast(msg,err){var t=$('#toast');t.textContent=msg;t.className='show'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(function(){t.className=''},2600)}
+var booted=false;
+var COPY_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+function timeAgo(ts){var d=now()-ts;if(d<60000)return 'только что';if(d<3600000)return Math.floor(d/60000)+' мин назад';if(d<86400000)return Math.floor(d/3600000)+' ч назад';return Math.floor(d/86400000)+' дн назад'}
+function copyTxt(txt,btn){
+  var done=function(){if(btn){btn.classList.add('ok');setTimeout(function(){btn.classList.remove('ok')},1200)}toast('скопировано')};
+  var fb=function(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('не удалось скопировать',true)}document.body.removeChild(ta)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fb)}else fb();
+}
 
 var CLASSES=[];
 for(var g=5;g<=11;g++)for(var li=0;li<3;li++)CLASSES.push(g+['А','Б','В'][li]);
@@ -862,12 +921,14 @@ function orderCard(o,idx){
     '</div>'+
     '<div class="foot"><div>'+
       '<div class="price">'+priceLabel(o)+(o.urgent?' <small>+50%</small>':'')+'</div>'+
-      '<div class="who">'+avatarHTML(av)+esc(o.author)+'</div>'+
+      '<div class="who">'+avatarHTML(av)+esc(o.author)+' <span style="opacity:.6">· '+timeAgo(o.createdAt)+'</span></div>'+
     '</div><span class="tag">открыть ▸</span></div>'+
   '</div>';
 }
 function renderFeed(){
   var fc=$('#f-class').value,ft=$('#f-time').value,fp=$('#f-pay').value,fu=$('#f-urgent').value,fpr=parseFloat($('#f-price').value);
+  var fsel=$('#f-search'),q=fsel?fsel.value.toLowerCase().trim():'';
+  var sortv=$('#f-sort')?$('#f-sort').value:'new';
   var list=orders.filter(function(o){
     if(o.status==='cancelled')return false;
     if(fc&&o.klass!==fc)return false;
@@ -875,11 +936,27 @@ function renderFeed(){
     if(fp&&o.pay!==fp)return false;
     if(fu&&!o.urgent)return false;
     if(fpr&&totalRub(o)>fpr)return false;
+    if(q){var hay=(o.title+' '+(o.desc||'')+' '+o.klass+' '+(o.room||'')+' '+(o.author||'')).toLowerCase();if(hay.indexOf(q)<0)return false}
     return true;
-  }).sort(function(a,b){return b.createdAt-a.createdAt});
+  });
+  list.sort(function(a,b){
+    if(sortv==='cheap')return totalRub(a)-totalRub(b);
+    if(sortv==='exp')return totalRub(b)-totalRub(a);
+    if(sortv==='urgent')return ((b.urgent?1:0)-(a.urgent?1:0))||b.createdAt-a.createdAt;
+    return b.createdAt-a.createdAt;
+  });
   $('#feed-count').textContent='найдено: '+list.length;
+  if(!booted&&sb&&orders.length===0){
+    var sk='';for(var si=0;si<3;si++)sk+='<div class="skel"></div>';
+    $('#feed').innerHTML=sk;return;
+  }
   $('#feed').innerHTML=list.length?list.map(orderCard).join(''):
-    '<div class="empty" style="grid-column:1/-1">По фильтрам ничего нет — создай свой заказ.</div>';
+    '<div class="empty" style="grid-column:1/-1"><span class="big">⌕</span>По фильтрам ничего нет.<div style="margin-top:12px"><button class="btn sm ghost" onclick="resetFilters()">[ Сбросить фильтры ]</button></div></div>';
+}
+function resetFilters(){
+  $('#f-class').value='';$('#f-time').value='';$('#f-pay').value='';$('#f-urgent').value='';$('#f-price').value='';
+  var fs=$('#f-search');if(fs)fs.value='';
+  syncDropdowns();renderFeed();toast('фильтры сброшены');
 }
 
 function purgeChat(o){
@@ -893,15 +970,16 @@ async function openOrder(id){
   purgeChat(o);
   drawModal(o);
   $('#overlay').classList.add('open');
+  document.body.style.overflow='hidden';
   $('#pay-line').textContent=payStatusText(o);
   renderChat(o);
   await loadMsgs(o);
   if(modalOrderId===id)renderChat(o);
 }
-function closeModal(){$('#overlay').classList.remove('open');modalOrderId=null}
+function closeModal(){$('#overlay').classList.remove('open');modalOrderId=null;document.body.style.overflow=''}
 function payStatusText(o){
   if(o.pay==='cash')return 'Наличные: ожидает передачи — '+(o.dropPoint||'точка закладки');
-  if(o.pay==='crypto')return '> крипта '+(o.coin||'')+': ожидает подтверждения сети...';
+  if(o.pay==='crypto')return 'крипта '+(o.coin||'')+': ожидает подтверждения сети...';
   return 'DarkCoins: '+dcAmount(o)+' DC, комиссия '+FEE_PCT+'% → '+OWNER_NICK;
 }
 function drawModal(o){
@@ -917,7 +995,7 @@ function drawModal(o){
     payBlock='<div class="qrbox" style="padding:10px 0"><canvas id="m-qr" width="130" height="130"></canvas>'+
       '<div class="coin">'+esc(o.coin)+' · '+esc(c.name)+'</div>'+
       '<div style="color:var(--txt);font-size:16px">'+amt+' '+esc(o.coin)+' <span style="color:var(--dim);font-size:11px">≈ '+totalRub(o)+' ₽</span></div>'+
-      '<div class="addr">'+esc(c.addr)+'</div><div class="tag v">учебная симуляция — не переводить реально</div></div>';
+      '<div class="addr-row"><div class="addr">'+esc(c.addr)+'</div><button class="copy-btn" onclick="copyTxt(\''+c.addr+'\',this)" aria-label="копировать адрес">'+COPY_SVG+'</button></div><div class="tag v">учебная симуляция — не переводить реально</div></div>';
   }else if(o.pay==='dc'){
     payBlock='<div class="kv"><span class="k">Списание</span><span class="v">'+priceLabel(o)+' (эскроу)</span></div>';
   }
@@ -1212,8 +1290,8 @@ function renderWallet(){
   $('#wallet-body').style.display=user?'':'none';
   if(!user)return;
   $('#w-balance').textContent=user.balance;
-  $('#w-addr').textContent='DC-адрес: '+DC_ADDR;
-  $('#w-qr-addr').textContent=DC_ADDR;
+  $('#w-addr').innerHTML='<div class="addr">DC-адрес: '+DC_ADDR+'</div><button class="copy-btn" onclick="copyTxt(\''+DC_ADDR+'\',this)" aria-label="копировать">'+COPY_SVG+'</button>';
+  $('#w-qr-addr').innerHTML='<div class="addr">'+DC_ADDR+'</div><button class="copy-btn" onclick="copyTxt(\''+DC_ADDR+'\',this)" aria-label="копировать">'+COPY_SVG+'</button>';
   drawQR($('#w-qr'),DC_ADDR);
   loadTxns();
   var tx=txns();
@@ -1221,6 +1299,15 @@ function renderWallet(){
     var v=x.v>0?'<span class="plus">+'+x.v+' DC</span>':(x.v<0?'<span class="minus">'+x.v+' DC</span>':'<span style="color:var(--dim)">—</span>');
     return '<div class="txn"><span>'+v+'</span><span style="color:var(--dim)">'+esc(x.l)+'</span><span class="t">'+fmtD(x.t)+'</span></div>';
   }).join(''):'<div class="empty">Транзакций пока нет — пополни кошелёк.</div>';
+  var wse=$('#w-stats');
+  if(wse){
+    var earn=0,spend=0;
+    for(var wi=0;wi<tx.length;wi++){if(tx[wi].v>0)earn+=tx[wi].v;else spend-=tx[wi].v}
+    wse.innerHTML='<div><div class="n">'+earn+'</div><div class="l">заработано DC</div></div>'+
+      '<div><div class="n">'+spend+'</div><div class="l">потрачено DC</div></div>'+
+      '<div><div class="n">'+tx.length+'</div><div class="l">операций</div></div>'+
+      '<div><div class="n">'+FEE_PCT+'%</div><div class="l">комиссия сервиса</div></div>';
+  }
   $('#w-typed').textContent='Вывод мгновенный · следов нет';
 }
 function openTopup(mode){
@@ -1237,7 +1324,7 @@ function openTopup(mode){
     showModal('<h3>Пополнение криптой</h3><div class="sub">учебная симуляция — реальные переводы не принимаются</div>'+
       '<div class="coinopts" id="tu-coins">'+coins+'</div>'+
       '<div class="field" style="margin-top:12px"><label>Сумма, ₽</label><input id="tu-amt" type="number" value="500" min="50" oninput="updTopupQR()"></div>'+
-      '<div class="qrbox" style="padding:10px 0"><canvas id="tu-qr" width="130" height="130"></canvas><div class="addr" id="tu-addr"></div></div>'+
+      '<div class="qrbox" style="padding:10px 0"><canvas id="tu-qr" width="130" height="130"></canvas><div class="addr-row" id="tu-addr"></div></div>'+
       '<div class="typing-line" id="tu-line" style="margin-bottom:10px"></div>'+
       '<button class="btn violet" style="width:100%" onclick="doTopup(10)">Я отправил — ждать сеть</button>');
     updTopupQR();
@@ -1254,7 +1341,7 @@ function updTopupQR(){
     this.classList.add('on');updTopupQR();
   };
   var c=COINS[coin],amt=parseFloat($('#tu-amt').value)||500;
-  $('#tu-addr').textContent=c.addr+' · ≈'+(amt/c.rate).toFixed(c.dec)+' '+coin;
+  $('#tu-addr').innerHTML='<div class="addr">'+esc(c.addr)+' · ≈'+(amt/c.rate).toFixed(c.dec)+' '+esc(coin)+'</div><button class="copy-btn" onclick="copyTxt(\''+c.addr+'\',this)" aria-label="копировать">'+COPY_SVG+'</button>';
   drawQR($('#tu-qr'),amt+'|'+c.addr);
 }
 async function doTopup(rate){
@@ -1307,17 +1394,27 @@ function renderProfile(){
   var rev=myReviews();
   var avg=rev.length?(rev.reduce(function(s,r){return s+r.stars},0)/rev.length).toFixed(1):'4.8';
   var done=orders.filter(function(o){return o.takenBy===user.nick&&o.status==='confirmed'}).length;
+  var created=orders.filter(function(o){return o.author===user.nick}).length;
+  var _tx=txns(),earn=0,spend=0;
+  for(var ti=0;ti<_tx.length;ti++){if(_tx[ti].v>0)earn+=_tx[ti].v;else spend-=_tx[ti].v}
   body.innerHTML=
     '<div class="card panel">'+
       '<div class="profile-head">'+
         avatarHTML(user.av)+
         '<div><h3>'+esc(user.nick)+' <span class="tag v">АНОНИМ</span></h3>'+
-        '<div class="profile-meta">класс '+esc(user.klass)+' · в системе с '+fmtD(user.joined)+' · сделок: '+done+'</div></div>'+
+        '<div class="profile-meta">класс '+esc(user.klass)+' · в системе с '+fmtD(user.joined)+'</div></div>'+
+      '</div>'+
+      '<div class="pstats">'+
+        '<div><div class="n">'+created+'</div><div class="l">заказов создано</div></div>'+
+        '<div><div class="n">'+done+'</div><div class="l">выполнено</div></div>'+
+        '<div><div class="n">'+earn+'</div><div class="l">заработано DC</div></div>'+
+        '<div><div class="n">'+spend+'</div><div class="l">потрачено DC</div></div>'+
       '</div>'+
       '<div class="kv" style="margin-top:12px"><span class="k">Рейтинг</span><span class="v"><span class="stars">'+starStr(+avg)+'</span> '+avg+' / 5</span></div>'+
       '<div class="kv"><span class="k">Баланс</span><span class="v" style="color:var(--green)">'+user.balance+' DC</span></div>'+
       '<div class="kv"><span class="k">Личные данные</span><span class="v" style="color:var(--green)">не собраны · их нет</span></div>'+
       '<div class="row" style="margin-top:14px">'+
+        '<button class="btn sm ghost" onclick="regenAvatar()">[ ⟳ сменить аватар ]</button>'+
         '<button class="btn sm ghost" onclick="go(\'settings\')">[ Настройки ]</button>'+
         '<button class="btn sm ghost" onclick="logout()">[ Выйти и стереть сессию ]</button>'+
         '<button class="btn sm red" onclick="wipeMe()">[ Удалить аккаунт и все данные ]</button>'+
@@ -1330,6 +1427,11 @@ function renderProfile(){
 function starStr(n){
   var f=Math.max(0,Math.min(5,Math.round(n)));
   return '<span style="color:var(--amber)">'+'★'.repeat(f)+'<span style="color:var(--dim)">'+'★'.repeat(5-f)+'</span></span>';
+}
+function regenAvatar(){
+  user.av=makeAvatar(user.nick+'-'+now());saveUser();
+  if(sb){try{sb.from('db_profiles').update({avatar_s:user.av.s,avatar_c:user.av.c}).eq('nick',user.nick)}catch(e){}}
+  renderProfile();toast('аватар обновлён');
 }
 function logout(){
   if(sb){try{sb.auth.signOut()}catch(e){}}
@@ -1344,9 +1446,10 @@ function wipeMe(){
 function openAuth(){
   regAv=makeAvatar('reg-'+now());
   $('#auth-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
   drawAuth();
 }
-function closeAuth(){$('#auth-overlay').classList.remove('open')}
+function closeAuth(){$('#auth-overlay').classList.remove('open');document.body.style.overflow=''}
 function drawAuth(){
   $('#auth-modal').innerHTML=
     '<h2>Создание аккаунта</h2>'+
@@ -1355,7 +1458,7 @@ function drawAuth(){
     '<div class="avatar-pick">'+avatarHTML(regAv)+'<div style="font-size:12px;color:var(--dim)">аватар сгенерирован автоматически<br><button class="btn sm ghost" style="margin-top:6px" onclick="openAuth()">⟳ перегенерировать</button></div></div>'+
     '<div class="field"><label>Никнейм <b>*</b> <span style="color:var(--dim)">(a-z, 0-9, _, 3-16)</span></label><input id="r-nick" maxlength="16" placeholder="void_7B"></div>'+
     '<div class="field"><label>Класс <b>*</b></label><select id="r-class">'+CLASSES.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></div>'+
-    '<div class="field"><label>PIN-код <b>*</b> <span style="color:var(--dim)">(4-6 цифр)</span></label><input id="r-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••"></div>'+
+    '<div class="field"><label>PIN-код <b>*</b> <span style="color:var(--dim)">(4-6 цифр)</span></label><input id="r-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" onkeydown="if(event.key===\'Enter\')register()"></div>'+
     '<button class="btn solid" style="width:100%" onclick="register()">[ Создать анонимный аккаунт ]</button>'+
     '<button class="btn violet" style="width:100%;margin-top:8px" onclick="loginNick()">войти по нику и PIN</button>'+
     '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="demoLogin()">войти как случайный аноним (демо)</button>';
@@ -1420,6 +1523,7 @@ function demoLogin(){
 function showModal(html){
   $('#modal').innerHTML='<button class="mclose" onclick="closeModal()">✕</button>'+html;
   $('#overlay').classList.add('open');
+  document.body.style.overflow='hidden';
 }
 
 var SET={anim:true,glass:true,density:'normal'};
@@ -1513,7 +1617,13 @@ function initDropdowns(root){
   })(sels[i]);
 }
 document.addEventListener('click',closeDropdowns);
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDropdowns()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDropdowns();closeModal();closeAuth()}});
+(function(){
+  var fids=['f-class','f-time','f-pay','f-urgent'];
+  for(var fi=0;fi<fids.length;fi++)document.getElementById(fids[fi]).addEventListener('change',renderFeed);
+  document.getElementById('f-price').addEventListener('input',renderFeed);
+  document.getElementById('f-search').addEventListener('input',renderFeed);
+})();
 setInterval(syncDropdowns,250);
 initSb();
 loadLocal();
@@ -1552,7 +1662,9 @@ function initRealtime(){
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'db_msgs'},function(p){
         var o=orders.find(function(x){return x.id===p.new.order_id});
         if(o&&!isMock(o)){
-          o.chat.push({from:p.new.sender,text:p.new.body,at:new Date(p.new.created_at).getTime()});
+          var dup=false;
+          for(var di=0;di<o.chat.length;di++){if(o.chat[di].from===p.new.sender&&o.chat[di].text===p.new.body){dup=true;break}}
+          if(!dup)o.chat.push({from:p.new.sender,text:p.new.body,at:new Date(p.new.created_at).getTime()});
           if(modalOrderId===o.id)renderChat(o);
         }
       });
@@ -1572,6 +1684,7 @@ function initRealtime(){
     setInterval(function(){try{sb.from('db_msgs').delete().lt('created_at',new Date(Date.now()-86400000).toISOString())}catch(e){}},3600000);
   }
   await syncOrders();
+  booted=true;
   await loadTxns();
   setInterval(syncOrders,30000);
 })();
