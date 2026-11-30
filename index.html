@@ -100,6 +100,21 @@
   textarea{resize:vertical;min-height:74px}
   option{background:var(--bg2);color:var(--txt)}
   input[type=checkbox],input[type=radio]{accent-color:var(--txt);width:auto}
+  .dd{position:relative}
+  .dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--sans);font-size:14px;color:var(--txt);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+  .dd-btn:hover{border-color:var(--dim)}
+  .dd.open .dd-btn{border-color:var(--violet);box-shadow:0 0 0 3px rgba(23,24,28,.12)}
+  html[data-theme="dark"] .dd.open .dd-btn{box-shadow:0 0 0 3px rgba(244,244,245,.15)}
+  .dd-btn .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dd-btn svg{width:14px;height:14px;flex:none;color:var(--dim);transition:transform .18s}
+  .dd.open .dd-btn svg{transform:rotate(180deg)}
+  .dd.dis{opacity:.5;pointer-events:none}
+  .dd-panel{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:90;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border:1px solid var(--glass-line);border-radius:12px;box-shadow:var(--shadow-lg);max-height:264px;overflow-y:auto;padding:6px;opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:opacity .16s,transform .16s}
+  .dd.open .dd-panel{opacity:1;transform:none;pointer-events:auto}
+  .dd-item{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px;color:var(--txt);display:flex;align-items:center;justify-content:space-between;gap:8px;transition:background .12s}
+  .dd-item:hover{background:var(--bg3)}
+  .dd-item.sel{font-weight:600}
+  .dd-item.sel::after{content:'\2713';font-size:12px}
   select{
     appearance:none;-webkit-appearance:none;
     background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -265,9 +280,9 @@
     position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(80px);
     background:var(--txt);color:var(--bg2);
     padding:9px 16px;border-radius:10px;font-size:13.5px;font-weight:600;z-index:200;
-    transition:transform .25s;max-width:90vw;text-align:center;box-shadow:var(--shadow-lg);
+    transition:transform .25s,opacity .25s;max-width:90vw;text-align:center;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;
   }
-  #toast.show{transform:translateX(-50%) translateY(0)}
+  #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
   #toast.err{background:var(--red);color:#fff}
   .auth-card{max-width:420px;margin:40px auto;padding:26px}
   .auth-card h2{color:var(--txt);font-size:18px;margin-bottom:4px;font-weight:700}
@@ -1247,6 +1262,7 @@ function drawAuth(){
     '<button class="btn solid" style="width:100%" onclick="register()">[ Создать анонимный аккаунт ]</button>'+
     '<button class="btn violet" style="width:100%;margin-top:8px" onclick="loginNick()">войти по нику и PIN</button>'+
     '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="demoLogin()">войти как случайный аноним (демо)</button>';
+  initDropdowns($('#auth-modal'));
 }
 function mkLocalUser(nick,klass,pin,av,balance){
   return {nick:nick,klass:klass,pin:pin,av:av,balance:balance||0,joined:now(),txns:[]};
@@ -1309,10 +1325,67 @@ function showModal(html){
   $('#overlay').classList.add('open');
 }
 
+function ddBuild(wrap){
+  var sl=wrap._sel,panel=wrap.querySelector('.dd-panel'),html='';
+  for(var i=0;i<sl.options.length;i++){
+    var o=sl.options[i];
+    html+='<div class="dd-item'+(o.selected?' sel':'')+'" data-v="'+esc(o.value)+'">'+esc(o.text)+'</div>';
+  }
+  panel.innerHTML=html;
+}
+function closeDropdowns(){
+  var os=document.querySelectorAll('.dd.open');
+  for(var i=0;i<os.length;i++)os[i].classList.remove('open');
+}
+function syncDropdowns(){
+  var ws=document.querySelectorAll('.dd');
+  for(var i=0;i<ws.length;i++){
+    var w=ws[i],sl=w._sel;if(!sl)continue;
+    var lb=w.querySelector('.lb');
+    var t=sl.options[sl.selectedIndex]?sl.options[sl.selectedIndex].text:'';
+    if(lb.textContent!==t)lb.textContent=t;
+    w.classList.toggle('dis',sl.disabled);
+  }
+}
+function initDropdowns(root){
+  var sels=(root||document).querySelectorAll('select');
+  for(var i=0;i<sels.length;i++)(function(sl){
+    if(sl._ddw)return;
+    sl.style.display='none';
+    var wrap=document.createElement('div');wrap.className='dd';wrap._sel=sl;
+    var btn=document.createElement('button');btn.type='button';btn.className='dd-btn';
+    btn.innerHTML='<span class="lb"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
+    var panel=document.createElement('div');panel.className='dd-panel';
+    wrap.appendChild(btn);wrap.appendChild(panel);
+    sl.parentNode.insertBefore(wrap,sl);
+    sl._ddw=wrap;
+    ddBuild(wrap);
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var wasOpen=wrap.classList.contains('open');
+      closeDropdowns();
+      if(!wasOpen){
+        ddBuild(wrap);
+        wrap.classList.add('open');
+        var it=wrap.querySelector('.dd-item.sel');
+        if(it)it.scrollIntoView({block:'nearest'});
+      }
+    });
+    panel.addEventListener('click',function(e){
+      var it=e.target.closest('.dd-item');if(!it)return;
+      sl.value=it.getAttribute('data-v');
+      sl.dispatchEvent(new Event('change'));
+      closeDropdowns();syncDropdowns();
+    });
+  })(sels[i]);
+}
+document.addEventListener('click',closeDropdowns);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDropdowns()});
+setInterval(syncDropdowns,250);
 initSb();
 loadLocal();
 rebuild();
-fillClassSelects();
+fillClassSelects();initDropdowns();
 setPay('cash');setCoin('XMR');timeModeChange();
 go('home');
 updateStats();
