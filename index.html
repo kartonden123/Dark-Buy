@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Dark Buy — анонимная доска заказов</title>
-<script>document.documentElement.dataset.theme=(function(){try{return localStorage.getItem('dbuy_theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){return 'light'}})();</script>
+<script>document.documentElement.dataset.theme=(function(){try{var t=localStorage.getItem('dbuy_theme');if(!t||t==='auto')return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');return t}catch(e){return 'light'}})();</script>
 <meta name="theme-color" content="#111014">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -43,8 +43,8 @@
   --shadow-lg:0 16px 40px -12px rgba(0,0,0,.6);
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom));transition:background .2s,color .2s}
+  html{scroll-behavior:smooth;background:var(--bg)}
+  body{background:transparent;color:var(--txt);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom));transition:background .2s,color .2s}
   ::selection{background:var(--violet);color:var(--bg2)}
   a{color:var(--violet);text-decoration:none}
   h1,h2,h3{letter-spacing:-.015em}
@@ -54,9 +54,9 @@
   .logo .mark{width:28px;height:28px;border-radius:8px;background:var(--violet);color:var(--bg2);display:inline-flex;align-items:center;justify-content:center;flex:none}
   html[data-theme="dark"] .logo .mark{background:#ededf0}
   .topbar .spacer{margin-left:auto}
-  #theme-btn{width:36px;height:36px;border-radius:9px;border:1px solid transparent;background:none;color:var(--dim);cursor:pointer;transition:color .15s,background .15s;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0}
-  #theme-btn:hover{color:var(--txt);background:var(--bg3)}
-  #theme-btn svg{width:18px;height:18px}
+  #theme-btn,#set-btn{width:36px;height:36px;border-radius:9px;border:1px solid transparent;background:none;color:var(--dim);cursor:pointer;transition:color .15s,background .15s;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0}
+  #theme-btn:hover,#set-btn:hover{color:var(--txt);background:var(--bg3)}
+  #theme-btn svg,#set-btn svg{width:18px;height:18px}
   nav{margin-left:auto;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
   nav::-webkit-scrollbar{display:none}
   nav button{font-family:var(--sans);font-size:13.5px;background:none;border:none;color:var(--dim);padding:7px 12px;cursor:pointer;white-space:nowrap;border-radius:8px;transition:color .15s,background .15s}
@@ -332,10 +332,45 @@
     .modal{padding:20px 16px}
     .sec-title{margin:26px 0 14px}
   }
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .set-row:last-child{border-bottom:none}
+  .set-row b{font-size:13.5px;font-weight:600;display:block}
+  .set-sub{font-size:12px;color:var(--dim);margin-top:2px}
+  .seg{display:flex;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+  .seg button{flex:1;font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--dim);background:none;border:none;border-radius:8px;padding:6px 10px;cursor:pointer;transition:color .15s,background .15s}
+  .seg button.on{background:var(--bg2);color:var(--txt);box-shadow:var(--shadow)}
+  .sw{width:40px;height:24px;border-radius:999px;background:var(--bg3);border:1px solid var(--line);position:relative;cursor:pointer;transition:background .2s;flex:none;padding:0}
+  .sw::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--bg2);border:1px solid var(--line);transition:transform .2s;box-shadow:var(--shadow)}
+  .sw.on{background:var(--violet);border-color:var(--violet)}
+  .sw.on::after{transform:translateX(16px)}
+  .st-expired{color:var(--dim);background:var(--bg3)}
+  #bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+  #bgfx i{position:absolute;border-radius:50%;filter:blur(80px)}
+  #bgfx i:nth-child(1){width:58vmax;height:58vmax;left:-18vmax;top:-22vmax;background:radial-gradient(circle at 35% 35%,rgba(23,24,28,.12),transparent 65%);animation:drift1 34s ease-in-out infinite alternate}
+  #bgfx i:nth-child(2){width:52vmax;height:52vmax;right:-16vmax;top:30vh;background:radial-gradient(circle at 60% 40%,rgba(82,82,91,.10),transparent 65%);animation:drift2 41s ease-in-out infinite alternate}
+  #bgfx i:nth-child(3){width:46vmax;height:46vmax;left:22vw;bottom:-24vmax;background:radial-gradient(circle at 50% 50%,rgba(23,24,28,.09),transparent 65%);animation:drift3 47s ease-in-out infinite alternate}
+  html[data-theme="dark"] #bgfx i:nth-child(1){background:radial-gradient(circle at 35% 35%,rgba(244,244,245,.06),transparent 65%)}
+  html[data-theme="dark"] #bgfx i:nth-child(2){background:radial-gradient(circle at 60% 40%,rgba(161,161,170,.05),transparent 65%)}
+  html[data-theme="dark"] #bgfx i:nth-child(3){background:radial-gradient(circle at 50% 50%,rgba(244,244,245,.05),transparent 65%)}
+  @keyframes drift1{to{transform:translate(16vmax,12vmax) scale(1.18)}}
+  @keyframes drift2{to{transform:translate(-13vmax,-9vmax) scale(1.12)}}
+  @keyframes drift3{to{transform:translate(10vmax,-14vmax) scale(1.15)}}
+  html[data-glass="off"] header,html[data-glass="off"] .bottombar{background:var(--bg2);backdrop-filter:none;-webkit-backdrop-filter:none}
+  html[data-glass="off"] .modal,html[data-glass="off"] .dd-panel{background:var(--bg2);backdrop-filter:none;-webkit-backdrop-filter:none}
+  html[data-anim="off"] *,html[data-anim="off"] *::before,html[data-anim="off"] *::after{animation:none!important;transition:none!important}
+  html[data-density="compact"] body{font-size:13px}
+  html[data-density="compact"] .panel{padding:16px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  @media (max-width:480px){
+    .bottombar button{font-size:10px;padding:4px 2px}
+    .hero{padding:26px 0 10px}
+    .topbar{gap:10px}
+  }
 </style>
 </head>
 <body>
 
+<div id="bgfx"><i></i><i></i><i></i></div>
 <header>
   <div class="topbar">
     <div class="logo" onclick="go('home')"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg></span>Dark Buy</div>
@@ -352,6 +387,7 @@
     <div class="spacer"></div>
     <span class="conn" id="conn"><span class="dot"></span><span id="conn-txt">демо</span></span>
     <button id="theme-btn" aria-label="Тема"></button>
+    <button id="set-btn" aria-label="Настройки" onclick="go('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
 </header>
 
@@ -499,6 +535,16 @@
     <div id="profile-body" style="display:none"></div>
   </section>
 
+  <section class="view" id="v-settings">
+    <div class="sec-title"><h2>Настройки</h2><span class="hint">хранятся только в твоём браузере</span></div>
+    <div class="card panel" id="set-body"></div>
+    <div class="card panel" style="margin-top:14px">
+      <div class="set-row" style="border-bottom:none"><div><b>Данные аккаунта</b><div class="set-sub">ни имён, ни карт, ни почт — стереть можно в любой момент</div></div></div>
+      <button class="btn sm red" onclick="wipeMe()">Стереть все данные</button>
+      <div class="set-sub" style="margin-top:12px">Dark Buy · Beta 1.0 · платежи — учебная симуляция</div>
+    </div>
+  </section>
+
   <section class="view" id="v-how">
     <div class="sec-title"><h2>Как это работает</h2></div>
     <div class="steps">
@@ -582,7 +628,7 @@ var COINS={
   XMR:{name:'Monero',rate:14000,dec:6,addr:'48anon9xKvXMRpRivacy7QfS2TdemoWalleTaddRessDontUse3L8cQ'}
 };
 var DC_ADDR='DBuyXanonW4llet9kQmTz5R7VbN2xC8pHfLd3Gs6Yq';
-var ST={pending:['Ожидает','st-pending'],working:['В работе','st-working'],delivered:['Доставлено','st-delivered'],paid:['Оплачено','st-paid'],confirmed:['Подтверждено','st-confirmed'],cancelled:['Отменён','st-cancelled']};
+var ST={pending:['Ожидает','st-pending'],working:['В работе','st-working'],delivered:['Доставлено','st-delivered'],paid:['Оплачено','st-paid'],confirmed:['Подтверждено','st-confirmed'],cancelled:['Отменён','st-cancelled'],expired:['Просрочен','st-expired']};
 var PAY={cash:'НАЛИЧНЫЕ',crypto:'КРИПТА',dc:'DARKCOINS'};
 var TIME={lesson:'во время урока',break:'на перемене',exact:'точное время'};
 
@@ -624,6 +670,7 @@ async function syncOrders(){
         urgent:!!o.urgent,status:o.status,author:o.author,takenBy:o.taken_by||null,
         createdAt:new Date(o.created_at).getTime(),review:null,chat:[],db:true
       }});
+      for(var ei=0;ei<dbOrders.length;ei++){var eo=dbOrders[ei];if(eo.status==='pending'&&now()-eo.createdAt>172800000){eo.status='expired';dbOrderUpdate(eo,{status:'expired'})}}
       rebuild();
       if($('#v-feed').classList.contains('on'))renderFeed();
       if($('#v-my').classList.contains('on'))renderMy();
@@ -727,6 +774,7 @@ function go(v){
   if(v==='wallet')renderWallet();
   if(v==='my')renderMy();
   if(v==='profile')renderProfile();
+  if(v==='settings')renderSettings();
   if(v==='create')renderCreateGate();
   if(v==='home')updateStats();
 }
@@ -1222,6 +1270,7 @@ function renderProfile(){
       '<div class="kv"><span class="k">Баланс</span><span class="v" style="color:var(--green)">'+user.balance+' DC</span></div>'+
       '<div class="kv"><span class="k">Личные данные</span><span class="v" style="color:var(--green)">не собраны · их нет</span></div>'+
       '<div class="row" style="margin-top:14px">'+
+        '<button class="btn sm ghost" onclick="go(\'settings\')">[ Настройки ]</button>'+
         '<button class="btn sm ghost" onclick="logout()">[ Выйти и стереть сессию ]</button>'+
         '<button class="btn sm red" onclick="wipeMe()">[ Удалить аккаунт и все данные ]</button>'+
       '</div>'+
@@ -1325,6 +1374,42 @@ function showModal(html){
   $('#overlay').classList.add('open');
 }
 
+var SET={anim:true,glass:true,density:'normal'};
+function loadSet(){
+  try{var x=JSON.parse(localStorage.getItem('dbuy_set')||'{}');
+  if(typeof x.anim==='boolean')SET.anim=x.anim;
+  if(typeof x.glass==='boolean')SET.glass=x.glass;
+  if(x.density)SET.density=x.density;}catch(e){}
+}
+function saveSet(){try{localStorage.setItem('dbuy_set',JSON.stringify(SET))}catch(e){}}
+function applySet(){
+  document.documentElement.dataset.anim=SET.anim?'on':'off';
+  document.documentElement.dataset.glass=SET.glass?'on':'off';
+  document.documentElement.dataset.density=SET.density;
+}
+function toggleAnim(){SET.anim=!SET.anim;saveSet();applySet();renderSettings()}
+function toggleGlass(){SET.glass=!SET.glass;saveSet();applySet();renderSettings()}
+function setDensity(d){SET.density=d;saveSet();applySet();renderSettings()}
+function themeCur(){try{return localStorage.getItem('dbuy_theme')||'auto'}catch(e){return 'auto'}}
+function setTheme(t){
+  try{localStorage.setItem('dbuy_theme',t)}catch(e){}
+  document.documentElement.dataset.theme=(t==='auto')?((window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'):t;
+  if(window.themeIconSync)themeIconSync();
+  renderSettings();
+}
+function segBtn(v,label){return '<button class="'+(themeCur()===v?'on':'')+'" onclick="setTheme(\''+v+'\')">'+label+'</button>'}
+function renderSettings(){
+  var el=$('#set-body');if(!el)return;
+  el.innerHTML=
+    '<div class="set-row"><div><b>Тема</b><div class="set-sub">светлая, тёмная или как в системе</div></div>'+
+    '<div class="seg">'+segBtn('light','Светлая')+segBtn('dark','Тёмная')+segBtn('auto','Системная')+'</div></div>'+
+    '<div class="set-row"><div><b>Анимации</b><div class="set-sub">живой фон и плавные переходы</div></div>'+
+    '<button class="sw'+(SET.anim?' on':'')+'" onclick="toggleAnim()" aria-label="Анимации"></button></div>'+
+    '<div class="set-row"><div><b>Эффект стекла</b><div class="set-sub">прозрачные шапка и модалки</div></div>'+
+    '<button class="sw'+(SET.glass?' on':'')+'" onclick="toggleGlass()" aria-label="Стекло"></button></div>'+
+    '<div class="set-row"><div><b>Компактный режим</b><div class="set-sub">меньше отступов — больше данных</div></div>'+
+    '<button class="sw'+(SET.density==='compact'?' on':'')+'" onclick="setDensity(\''+(SET.density==='compact'?'normal':'compact')+'\')" aria-label="Компактный"></button></div>';
+}
 function ddBuild(wrap){
   var sl=wrap._sel,panel=wrap.querySelector('.dd-panel'),html='';
   for(var i=0;i<sl.options.length;i++){
@@ -1385,7 +1470,7 @@ setInterval(syncDropdowns,250);
 initSb();
 loadLocal();
 rebuild();
-fillClassSelects();initDropdowns();
+fillClassSelects();initDropdowns();loadSet();applySet();
 setPay('cash');setCoin('XMR');timeModeChange();
 go('home');
 updateStats();
@@ -1402,6 +1487,7 @@ if(!user)setTimeout(openAuth,700);
     sync();
   };
   sync();
+  window.themeIconSync=sync;
 })();
 function setConn(on){
   var el=document.getElementById('conn');
@@ -1435,6 +1521,7 @@ function initRealtime(){
     await refreshProfile();
     try{await sb.from('db_msgs').delete().lt('created_at',new Date(Date.now()-86400000).toISOString())}catch(e){}
     initRealtime();
+    setInterval(function(){try{sb.from('db_msgs').delete().lt('created_at',new Date(Date.now()-86400000).toISOString())}catch(e){}},3600000);
   }
   await syncOrders();
   await loadTxns();
