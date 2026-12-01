@@ -1352,7 +1352,7 @@ function renderProfile(){
       '<div class="profile-head">'+
         avatarHTML(user.av)+
         '<div><h3>'+esc(user.nick)+' <span class="tag v">АНОНИМ</span></h3>'+
-        '<div class="profile-meta">класс '+esc(user.klass)+' · в системе с '+fmtD(user.joined)+'</div></div>'+
+        '<div class="profile-meta">'+(user.klass?'класс '+esc(user.klass)+' · ':'')+'в системе с '+fmtD(user.joined)+'</div></div>'+
       '</div>'+
       '<div class="pstats">'+
         '<div><div class="n">'+created+'</div><div class="l">заказов создано</div></div>'+
@@ -1463,9 +1463,10 @@ function drawGateLogin(){
 function drawGateReg(){
   regAv=makeAvatar('reg-'+now());
   $('#gate-body').innerHTML=
+    '<button class="btn solid" style="width:100%;background:#fff;color:#111;border-color:#fff;display:flex;align-items:center;justify-content:center;gap:9px" onclick="loginGoogle()">'+G_ICON+'Продолжить с Google</button>'+
+    '<div class="gate-or">или по нику</div>'+
     '<div class="avatar-pick">'+avatarHTML(regAv)+'<div style="font-size:12px;color:var(--dim)">аватар сгенерирован автоматически</div></div>'+
     '<div class="field"><label>Никнейм <b>*</b> <span style="color:var(--dim)">(a-z, 0-9, _, 3-16)</span></label><input id="r-nick" maxlength="16" placeholder="void_7B"></div>'+
-    '<div class="field"><label>Класс <b>*</b></label><select id="r-class">'+CLASSES.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></div>'+
     '<div class="field"><label>PIN-код <b>*</b> <span style="color:var(--dim)">(4-6 цифр)</span></label><input id="r-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" onkeydown="if(event.key===\'Enter\')register()"></div>'+
     '<button class="btn solid" style="width:100%" onclick="register()">Создать аккаунт</button>'+
     '<button class="btn ghost" style="width:100%;margin-top:10px" onclick="guestEnter()">посмотреть без входа</button>';
@@ -1474,9 +1475,7 @@ function drawGateReg(){
 async function loginGoogle(){
   if(!sb){toast('supabase недоступен',true);return}
   try{
-    var redir=location.origin+location.pathname;
-    if(location.hostname==='kartonden123.github.io'&&redir.indexOf('/Dark-Buy')<0)redir='https://kartonden123.github.io/Dark-Buy/';
-    var r=await sb.auth.signInWithOAuth({provider:'google',redirectTo:redir});
+    var r=await sb.auth.signInWithOAuth({provider:'google',redirectTo:'https://kartonden123.github.io/Dark-Buy/'});
     if(r&&r.error){
       var m=String(r.error.message||'').toLowerCase();
       if(m.indexOf('provider')>=0||m.indexOf('unsupported')>=0||m.indexOf('invalid')>=0)toast('Google-вход ещё не подключён — войди по нику и PIN',true);
@@ -1538,7 +1537,7 @@ async function register(){
   var nick=$('#r-nick').value.trim(),pin=$('#r-pin').value.trim();
   if(!/^[a-zA-Z0-9_]{3,16}$/.test(nick)){toast('ник: 3-16 символов, латиница/цифры/_',true);return}
   if(!/^\d{4,6}$/.test(pin)){toast('PIN: 4-6 цифр',true);return}
-  var klass=$('#r-class').value,hash=await sha256(pin);
+  var klass='',hash=await sha256(pin);
   if(sb){
     try{
       var ex=await sb.from('db_profiles').select('nick').eq('nick',nick).maybeSingle();
