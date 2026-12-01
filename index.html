@@ -1216,14 +1216,14 @@ function renderWallet(){
 }
 function openTopup(){
   showModal('<h3>Пополнение баланса</h3><div class="sub">оплата картой или СБП через Lava — деньги хранятся на площадке, баланс зачислится автоматически</div>'+
-    '<div class="field"><label>Сумма, ₽</label><input id="tu-amt" type="number" value="200" min="50"></div>'+
+    '<div class="field"><label>Сумма, ₽</label><input id="tu-amt" type="number" value="100" min="10"></div>'+
     '<button class="btn solid" style="width:100%" onclick="doLavaTopup()">Пополнить через Lava</button>'+
     '<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--dim);line-height:1.8">запасной способ — переводом на карту площадки: <span class="addr-row" style="display:inline-flex"><span class="addr">'+OWNER_CARD+'</span><button class="copy-btn" onclick="copyTxt(\''+OWNER_CARD+'\',this)" aria-label="копировать">'+COPY_SVG+'</button></span>'+
     '<br>перевёл вручную? <button class="btn sm ghost" style="margin-left:4px" onclick="doTopup()">зачислить на баланс</button></div>');
 }
 async function doLavaTopup(){
   var amt=parseInt($('#tu-amt').value,10);
-  if(!amt||amt<50){toast('минимум 50 ₽',true);return}
+  if(!amt||amt<10){toast('минимум 10 ₽',true);return}
   if(!sb){toast('supabase недоступен',true);return}
   toast('создаём счёт...');
   try{
