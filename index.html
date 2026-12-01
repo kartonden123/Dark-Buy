@@ -253,11 +253,6 @@ html[data-theme="dark"] .steps .num{background:rgba(244,244,245,.13)}
 html[data-theme="dark"] .payopts button:hover{border-color:#3a3a42}
 .payopts button.on{border-color:var(--violet);color:var(--violet);background:rgba(17,17,19,.05)}
 html[data-theme="dark"] .payopts button.on{background:rgba(244,244,245,.1);color:#ededf0}
-.coinopts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
-.coinopts button{font-family:var(--sans);font-size:13.5px;font-weight:600;padding:11px 6px;cursor:pointer;background:var(--bg2);border:1px solid var(--line);color:var(--dim);border-radius:var(--rm)}
-.coinopts button.on{border-color:var(--violet);color:var(--violet);background:rgba(17,17,19,.05)}
-html[data-theme="dark"] .coinopts button.on{background:rgba(244,244,245,.1);color:#ededf0}
-.coinopts button small{display:block;font-size:10.5px;color:var(--dim);font-weight:400}
 .preview{border:1px solid var(--line);border-radius:var(--rm);background:var(--bg3);padding:14px 16px;font-size:13.5px;color:var(--dim);line-height:1.7}
 .preview .pr{color:var(--txt);font-size:17px;font-weight:700}
 .urgent-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
@@ -275,9 +270,6 @@ html[data-theme="dark"] .coinopts button.on{background:rgba(244,244,245,.1);colo
 .txn .plus{color:var(--green);font-weight:600}
 .txn .minus{color:var(--red);font-weight:600}
 .txn .t{color:var(--dim);font-size:12px;width:100%}
-.qrbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}
-.qrbox .coin{color:var(--txt);font-size:14.5px;font-weight:600}
-.qrbox .addr{font-size:11.5px;color:var(--dim);word-break:break-all;text-align:center}
 
 /* ===== profile ===== */
 .profile-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -521,23 +513,6 @@ html[data-theme="dark"]{--danger:#ef4444}
 .btn.red:hover{background:#b91c1c;border-color:#b91c1c}
 html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
 
-/* ===== decoy / panic mode ===== */
-#decoy{position:fixed;inset:0;z-index:9999;background:var(--bg);display:none;overflow-y:auto}
-body.panicked #decoy{display:block}
-body.panicked{overflow:hidden}
-.dwrap{max-width:680px;margin:0 auto;padding:40px 20px 60px}
-.dhead{text-align:center;margin-bottom:28px}
-.dlogo{font-size:26px;font-weight:800;letter-spacing:-.02em;cursor:pointer;user-select:none}
-.dsub{color:var(--dim);font-size:14px;margin-top:4px}
-.dcard{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;margin-bottom:16px}
-.dcard h3{font-size:16px;margin-bottom:12px;font-weight:700}
-.dtable{width:100%;border-collapse:collapse;font-size:14.5px}
-.dtable td{padding:8px 4px;border-bottom:1px solid var(--line)}
-.dtable tr:last-child td{border-bottom:none}
-.dtable td:first-child{color:var(--dim);width:40px}
-.dlist{margin-left:20px;font-size:14.5px;display:flex;flex-direction:column;gap:6px}
-.dfoot{text-align:center;color:var(--dim);font-size:12.5px;margin-top:24px}
-@media (max-width:480px){.dwrap{padding:24px 16px 40px}.dcard{padding:18px 16px}}
 </style>
 </head>
 <body>
@@ -585,10 +560,10 @@ body.panicked{overflow:hidden}
 
     <div class="sec-title"><h2>Как это работает</h2><span class="hint">четыре шага — ни одного реального имени</span></div>
     <div class="steps">
-      <div class="card" style="--d:0ms"><div class="num">Шаг 1</div><h3>Создай заказ</h3><p>Что нужно, в какой класс, к какому уроку. Выбери оплату: наличные через закладку, крипта или DarkCoins.</p></div>
+      <div class="card" style="--d:0ms"><div class="num">Шаг 1</div><h3>Создай заказ</h3><p>Что нужно, в какой класс, к какому уроку. Оплата — только с внутреннего баланса площадки.</p></div>
       <div class="card" style="--d:60ms"><div class="num">Шаг 2</div><h3>Исполнитель берёт</h3><p>Аноним из твоей школы откликается в чате. Общение — только под никнеймами.</p></div>
       <div class="card" style="--d:120ms"><div class="num">Шаг 3</div><h3>Тихая доставка</h3><p>У двери во время урока, на перемене или в точное время. Никаких свидетелей.</p></div>
-      <div class="card" style="--d:180ms"><div class="num">Шаг 4</div><h3>Анонимная оплата</h3><p>Закладка, крипто-перевод или DarkCoins. Затем — оценка и отзыв. Чат самоуничтожится через 24 часа.</p></div>
+      <div class="card" style="--d:180ms"><div class="num">Шаг 4</div><h3>Анонимная оплата</h3><p>Деньги замораживаются на площадке. Подтверждаешь получение — исполнитель получает 97%. Чат самоуничтожится через 24 часа.</p></div>
     </div>
   </section>
 
@@ -609,10 +584,6 @@ body.panicked{overflow:hidden}
       <div class="field"><label>Время</label><select id="f-time">
         <option value="">любое</option><option value="lesson">во время урока</option>
         <option value="break">на перемене</option><option value="exact">точное время</option>
-      </select></div>
-      <div class="field"><label>Оплата</label><select id="f-pay">
-        <option value="">любая</option><option value="cash">наличные</option>
-        <option value="crypto">крипта</option><option value="dc">DarkCoins</option>
       </select></div>
       <div class="field"><label>Срочные</label><select id="f-urgent">
         <option value="">все</option><option value="1">только срочные</option>
@@ -640,28 +611,8 @@ body.panicked{overflow:hidden}
         <div class="field" id="wrap-after" style="display:none"><label>После урока №</label><select id="o-after"></select></div>
         <div class="field" id="wrap-exact" style="display:none"><label>Время (ЧЧ:ММ)</label><input id="o-exact" type="time" value="10:25"></div>
         <div class="field"><label>Цена <b>*</b></label><input id="o-price" type="number" min="1" value="100"></div>
-        <div class="field"><label>Валюта цены</label><select id="o-unit" onchange="unitChange()">
-          <option value="rub">рубли (₽)</option>
-          <option value="dc">DarkCoins</option>
-        </select></div>
-        <div class="field full"><label>Способ оплаты <b>*</b></label>
-          <div class="payopts">
-            <button type="button" data-p="cash" class="on">Наличные</button>
-            <button type="button" data-p="crypto">Крипта</button>
-            <button type="button" data-p="dc">DarkCoins</button>
-          </div>
-          <div id="coin-wrap" style="display:none">
-            <div class="coinopts">
-              <button type="button" data-c="USDT">USDT<small>TRC-20</small></button>
-              <button type="button" data-c="BTC">BTC</button>
-              <button type="button" data-c="TON">TON</button>
-              <button type="button" data-c="XMR" class="on">XMR<small>приоритет</small></button>
-            </div>
-          </div>
-          <div id="drop-wrap" style="margin-top:10px">
-            <div class="field"><label>Точка закладки <b>*</b></label><input id="o-drop" maxlength="120" placeholder="подоконник у каб. 214 / ячейка №3 / словарь в библиотеке"></div>
-            <div class="field"><label>Момент передачи</label><input id="o-drop-when" maxlength="80" placeholder="до начала 3 урока у лестницы Б"></div>
-          </div>
+        <div class="field full"><label>Оплата</label>
+          <div class="preview">Деньги спишутся с твоего баланса площадки и заморозятся до подтверждения получения. Исполнитель получит их только после твоего подтверждения. Комиссия сервиса — 3%.</div>
         </div>
         <div class="field full"><label class="urgent-toggle" id="o-urgent-toggle" onclick="toggleUrgent()">
           <span class="box">✕</span><span>Срочно <span style="color:var(--dim)">— наценка +50% к цене</span></span>
@@ -673,24 +624,21 @@ body.panicked{overflow:hidden}
   </section>
 
   <section class="view" id="v-wallet">
-    <div class="sec-title"><h2>Кошелёк</h2><span class="hint">DarkCoins — внутренняя валюта, следов нет</span></div>
+    <div class="sec-title"><h2>Кошелёк</h2><span class="hint">баланс площадки · оплата только с кошелька</span></div>
     <div id="wallet-gate"></div>
     <div id="wallet-body" style="display:none">
       <div class="wallet-grid">
         <div class="card balance-card">
-          <div><div class="lbl">Баланс</div><div class="val"><span id="w-balance">0</span> <small>DC</small></div></div>
+          <div><div class="lbl">Баланс</div><div class="val"><span id="w-balance">0</span> <small>₽</small></div></div>
           <div class="row">
-            <button class="btn sm" onclick="openTopup('cash')">Пополнить наличными</button>
-            <button class="btn sm violet" onclick="openTopup('crypto')">Пополнить криптой</button>
+            <button class="btn sm solid" onclick="openTopup()">Пополнить картой</button>
           </div>
           <div class="addr-row" id="w-addr"></div>
-          <div class="typing-line" id="w-typed"></div>
         </div>
-        <div class="card qrbox">
-          <canvas id="w-qr" width="150" height="150"></canvas>
-          <div class="coin">Кошелёк DarkCoins</div>
-          <div class="addr-row" id="w-qr-addr"></div>
-          <div class="tag v">моковый адрес — не отправляй реальные средства</div>
+        <div class="card balance-card" style="gap:10px">
+          <div class="lbl">Как работают деньги</div>
+          <div style="font-size:13.5px;color:var(--dim);line-height:1.7">1. Пополняешь баланс переводом на карту площадки.<br>2. При оплате заказа деньги списываются и замораживаются на площадке.<br>3. Исполнитель выполняет и подтверждает.<br>4. Ты подтверждаешь получение — исполнитель получает 97%, комиссия сервиса 3%.</div>
+          <div class="tag v">деньги защищены: пока не подтвердил — исполнитель не получит</div>
         </div>
       </div>
       <div class="pstats" id="w-stats" style="margin-top:20px"></div>
@@ -732,10 +680,10 @@ body.panicked{overflow:hidden}
   <section class="view" id="v-how">
     <div class="sec-title"><h2>Как это работает</h2></div>
     <div class="steps">
-      <div class="card"><div class="num">Шаг 1</div><h3>Создай заказ</h3><p>Опиши услугу и маршрут: класс, кабинет, время доставки. Укажи цену в рублях или DarkCoins. Никаких личных данных — только суть заказа.</p></div>
+      <div class="card"><div class="num">Шаг 1</div><h3>Создай заказ</h3><p>Опиши услугу и маршрут: класс, кабинет, время доставки. Укажи цену в рублях. Никаких личных данных — только суть заказа.</p></div>
       <div class="card"><div class="num">Шаг 2</div><h3>Исполнитель берёт</h3><p>Открывается анонимный чат. Договариваетесь о деталях под никнеймами. Сообщения самоудаляются через 24 часа.</p></div>
       <div class="card"><div class="num">Шаг 3</div><h3>Доставка</h3><p>Тихо у двери во время урока, передача на перемене или встреча в точное время. Для наличных — точка закладки.</p></div>
-      <div class="card"><div class="num">Шаг 4</div><h3>Оплата и оценка</h3><p>Заказчик подтверждает доставку и платит: закладка, крипта или DarkCoins. Оценка и отзыв — анонимно.</p></div>
+      <div class="card"><div class="num">Шаг 4</div><h3>Оплата и оценка</h3><p>Заказчик платит с баланса — деньги замораживаются. После подтверждения исполнитель получает 97%. Оценка — анонимно.</p></div>
     </div>
     <div class="card panel" style="margin-top:14px">
       <div class="sec-title" style="margin:0 0 10px"><h2 style="font-size:14px">Статусы заказа</h2></div>
@@ -760,54 +708,19 @@ body.panicked{overflow:hidden}
     </div>
     <div class="card panel" style="margin-top:14px">
       <div class="sec-title" style="margin:0 0 8px"><h2 style="font-size:14px">Памятка по оплате</h2></div>
-      <div class="kv"><span class="k">Наличные</span><span class="v">передача через точку закладки, оплата после подтверждения доставки</span></div>
-      <div class="kv"><span class="k">Крипта</span><span class="v">USDT / BTC / TON / XMR — проверяй адрес до перевода, переводы необратимы</span></div>
-      <div class="kv"><span class="k">DarkCoins</span><span class="v">внутренняя валюта, пополняется наличными или криптой</span></div>
+      <div class="kv"><span class="k">Эскроу</span><span class="v">деньги замораживаются на площадке и уходят исполнителю только после твоего подтверждения</span></div>
     </div>
   </section>
 
 </div>
 
 <footer>
-  <div class="disc">Демо-версия. Только легальные услуги. Оплата криптой — учебная симуляция.</div>
+  <div class="disc">Только легальные услуги. Оплата — рубли, всё внутри площадки.</div>
   <div>Dark Buy · без логов, имён и карт</div>
-  <div style="margin-top:6px">все данные живут в твоём браузере (localStorage) и никуда не отправляются</div>
+  <div style="margin-top:6px">аккаунт — только ник: email скрыт, имена не собираются</div>
 </footer>
 
-<div id="decoy">
-  <div class="dwrap">
-    <div class="dhead"><div class="dlogo" id="decoy-title">Моя Школа</div><div class="dsub">портал ученика · 8 «Б» класс</div></div>
-    <div class="dcard"><h3>Расписание звонков</h3>
-      <table class="dtable">
-        <tr><td>1</td><td>08:30 – 09:15</td></tr>
-        <tr><td>2</td><td>09:25 – 10:10</td></tr>
-        <tr><td>3</td><td>10:25 – 11:10</td></tr>
-        <tr><td>4</td><td>11:25 – 12:10</td></tr>
-        <tr><td>5</td><td>12:25 – 13:10</td></tr>
-        <tr><td>6</td><td>13:20 – 14:05</td></tr>
-      </table>
-    </div>
-    <div class="dcard"><h3>Домашнее задание на завтра</h3>
-      <ul class="dlist">
-        <li>Алгебра — №412, №415 (повторить §9)</li>
-        <li>Физика — §14, задача 3</li>
-        <li>Литература — прочитать 2 главу, пересказ</li>
-        <li>Английский — слова unit 4, упр. 7 стр. 58</li>
-        <li>Химия — практикум, оформить вывод</li>
-      </ul>
-    </div>
-    <div class="dcard"><h3>Меню столовой</h3>
-      <ul class="dlist">
-        <li>Понедельник — щи, макароны с сыром, компот</li>
-        <li>Вторник — борщ, котлета с пюре, чай</li>
-        <li>Среда — рассольник, плов, кисель</li>
-      </ul>
-    </div>
-    <div class="dfoot">Школьный портал · версия 2.1 · техподдержка: 8-800-000-00-00</div>
-  </div>
-</div>
-
-<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+ onclick="if(event.target===this)closeModal()">
   <div class="modal" id="modal"></div>
 </div>
 <div id="toast"></div>
@@ -846,23 +759,17 @@ var CLASSES=[];
 for(var g=5;g<=11;g++)for(var li=0;li<3;li++)CLASSES.push(g+['А','Б','В'][li]);
 var AV_SYMB=['◈','▲','⬢','✦','☉','⧫','Ξ','⟁','✕','◆','⌖','⧉','☗','⍟','⟠','✜'];
 var AV_COLS=['#3f3f46','#52525b','#71717a','#27272a','#6b7280','#44403c','#57534e'];
-var COINS={
-  USDT:{name:'USDT (TRC-20)',rate:100,dec:2,addr:'TQn9Y2khDD95J42FQtQTdwVVRZq7NmH5s8'},
-  BTC:{name:'Bitcoin',rate:8500000,dec:8,addr:'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh'},
-  TON:{name:'Toncoin',rate:350,dec:2,addr:'UQAnonD3m0VauLt9gjJ7pK2XyQ8wEr5T6uZ1oP9aS3dF4gH5'},
-  XMR:{name:'Monero',rate:14000,dec:6,addr:'48anon9xKvXMRpRivacy7QfS2TdemoWalleTaddRessDontUse3L8cQ'}
-};
-var DC_ADDR='DBuyXanonW4llet9kQmTz5R7VbN2xC8pHfLd3Gs6Yq';
-var ST={pending:['Ожидает','st-pending'],working:['В работе','st-working'],delivered:['Доставлено','st-delivered'],paid:['Оплачено','st-paid'],confirmed:['Подтверждено','st-confirmed'],cancelled:['Отменён','st-cancelled'],expired:['Просрочен','st-expired']};
-var PAY={cash:'НАЛИЧНЫЕ',crypto:'КРИПТА',dc:'DARKCOINS'};
+var OWNER_CARD='0000 0000 0000 0000';
+var ST={pending:['Ожидает','st-pending'],working:['В работе','st-working'],delivered:['Доставлено','st-delivered'],paid:['Оплачено','st-paid'],confirmed:['Подтверждено','st-confirmed'],completed:['Завершено','st-confirmed'],cancelled:['Отменён','st-cancelled'],expired:['Просрочен','st-expired']};
+var PAY={cash:'наличные (старый заказ)',crypto:'крипта (старый заказ)',dc:'DarkCoins (старый заказ)',escrow:'с баланса площадки'};
 var TIME={lesson:'во время урока',break:'на перемене',exact:'точное время'};
 
-var LS_U='dbuy_user',LS_M='dbuy_mock';
+var LS_U='dbuy_user';
 var SUPA_URL='https://jnpndtlpsucsxhzjzqnl.supabase.co';
 var SUPA_KEY='sb_publishable_2ECP-xx_9h7EX9sKKCPS8w_CtQdB9sr';
-var sb=null,uid=null,dbOrders=[],dbTxns=[],mockOrders=[];
+var sb=null,uid=null,dbOrders=[],dbTxns=[];
 var user=null,orders=[],modalOrderId=null,myTabCur='created',regAv=null,stars=0;
-var draft={pay:'cash',coin:'XMR',urgent:false};
+var draft={urgent:false};
 
 function initSb(){
   if(window.supabase&&window.supabase.createClient){
@@ -871,13 +778,10 @@ function initSb(){
 }
 function loadLocal(){
   try{user=JSON.parse(localStorage.getItem(LS_U))}catch(e){user=null}
-  try{mockOrders=JSON.parse(localStorage.getItem(LS_M))}catch(e){mockOrders=null}
-  if(!Array.isArray(mockOrders)){mockOrders=seedOrders();saveMock()}
 }
 function saveUser(){localStorage.setItem(LS_U,JSON.stringify(user))}
-function saveMock(){localStorage.setItem(LS_M,JSON.stringify(mockOrders))}
-function rebuild(){orders=dbOrders.concat(mockOrders).sort(function(a,b){return b.createdAt-a.createdAt})}
-function isMock(o){return String(o.id).indexOf('mock-')===0}
+function rebuild(){orders=dbOrders.slice().sort(function(a,b){return b.createdAt-a.createdAt})}
+function isMock(o){return false}
 async function sha256(t){
   var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
   return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
@@ -936,56 +840,12 @@ async function loadTxns(){
   }catch(e){}
 }
 
-function seedOrders(){
-  var t=now(),m=60000,h=3600000;
-  var mk=function(o,i){o.id='mock-'+(t+i);if(!o.status)o.status='pending';o.createdAt=t-(i+1)*h;if(!o.chat)o.chat=[];o.review=o.review||null;o.urgent=!!o.urgent;o.takenBy=o.takenBy||null;return o};
-  return [
-    mk({title:'Сок (яблоко) в 6 Б к 3 уроку',desc:'Маленькую, с трубочкой. Тихо у двери, не светить пакет.',klass:'6Б',room:'каб. 214 / 2 этаж',timeMode:'lesson',lesson:3,price:80,unit:'rub',pay:'cash',dropPoint:'подоконник у кабинета 214',dropWhen:'перемена после 2 урока',author:'null_sector',chat:[
-      {from:'null_sector',text:'сок Apple маленький, без сахара',at:t-50*m},
-      {from:'void_7B',text:'принял, будет к перемене',at:t-44*m}
-    ]},0),
-    mk({title:'Шоколадка Snickers в 8 А',desc:'Обычную, не тающую. Передать на перемене у столовой.',klass:'8А',room:'каб. 305 / 3 этаж',timeMode:'break',after:4,price:120,unit:'rub',pay:'crypto',coin:'USDT',status:'working',author:'crypt0noob',takenBy:'mask_228',chat:[
-      {from:'crypt0noob',text:'USDT отправил, проверь',at:t-30*m},
-      {from:'mask_228',text:'жду подтверждения сети',at:t-28*m}
-    ]},1),
-    mk({title:'Вода 0.5 в 10 Б на 5 уроке',desc:'Негазированная, холодная из автомата у спортзала.',klass:'10Б',room:'каб. 402 / 4 этаж',timeMode:'lesson',lesson:5,price:25,unit:'dc',pay:'dc',status:'delivered',author:'zerosum',takenBy:'ghost_5A',chat:[
-      {from:'zerosum',text:'стоял у двери, всё чётко',at:t-20*m}
-    ]},2),
-    mk({title:'Пронести конспект по алгебре в 9 А',desc:'Тетрадь 48 листов, синяя. Вернуть завтра в том же месте.',klass:'9А',room:'каб. 311 / 3 этаж',timeMode:'exact',exactTime:'11:45',price:150,unit:'rub',pay:'cash',dropPoint:'словарь на верхней полке в библиотеке',dropWhen:'большая перемена, 11:40',author:'ghost_5A'},3),
-    mk({title:'Помощь с домашкой по физике (7 класс)',desc:'Задачи 4 и 5 — объяснить решение в чате, без списывания.',klass:'7А',room:'онлайн / перемена у каб. 118',timeMode:'break',after:6,price:300,unit:'rub',pay:'crypto',coin:'XMR',status:'confirmed',author:'void_7B',takenBy:'null_sector',review:{stars:5,text:'разъяснил за 10 минут, топ',at:t-2*h,from:'void_7B'},chat:[
-      {from:'void_7B',text:'XMR ушёл, спасибо',at:t-3*h}
-    ]},4),
-    mk({title:'Забрать рюкзак из раздевалки и поднести в 11 В',desc:'Чёрный рюкзак, ячейка 42. Аккуратно, там ноут.',klass:'11В',room:'каб. 501 / 5 этаж',timeMode:'lesson',lesson:2,price:40,unit:'dc',pay:'dc',status:'paid',author:'mask_228',takenBy:'crypt0noob',chat:[
-      {from:'mask_228',text:'DarkCoins списались, жду',at:t-90*m}
-    ]},5)
-  ];
-}
-
 function makeAvatar(nick){
   var r=mulberry32(hashStr(nick||String(now())));
   return {s:AV_SYMB[Math.floor(r()*AV_SYMB.length)],c:AV_COLS[Math.floor(r()*AV_COLS.length)]};
 }
 function avatarHTML(av){
   return '<span class="avatar" style="color:'+av.c+';background:'+av.c+'1f">'+av.s+'</span>';
-}
-
-function drawQR(canvas,text){
-  var n=25,cell=canvas.width/n,png=mulberry32(hashStr(text));
-  var ctx=canvas.getContext('2d');
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle='#000';
-  var grid=[],i,j;
-  for(i=0;i<n;i++){grid[i]=[];for(j=0;j<n;j++)grid[i][j]=png()>.52}
-  function clear(x,y,w,h){for(var a=x;a<x+w;a++)for(var b=y;b<y+h;b++)grid[a][b]=false}
-  clear(0,0,9,9);clear(n-8,0,8,9);clear(0,n-8,9,8);
-  for(i=0;i<n;i++)for(j=0;j<n;j++)if(grid[i][j])ctx.fillRect(i*cell,j*cell,cell-0.5,cell-0.5);
-  function finder(x,y){
-    for(var a=0;a<7;a++)for(var b=0;b<7;b++){
-      var on=(a===0||a===6||b===0||b===6)||(a>=2&&a<=4&&b>=2&&b<=4);
-      if(on)ctx.fillRect((x+a)*cell,(y+b)*cell,cell,cell);
-    }
-  }
-  finder(0,0);finder(n-7,0);finder(0,n-7);
 }
 
 function go(v){
@@ -1007,25 +867,12 @@ function go(v){
   var bs=document.querySelectorAll('#nav button,#bottombar button');
   for(var i=0;i<bs.length;i++)bs[i].onclick=function(){go(this.getAttribute('data-v'))};
 })();
-
-function updateStats(){
-  var n=0,e=0;
-  for(var i=0;i<orders.length;i++){if(orders[i].status==='pending'||orders[i].status==='working')n++;if(orders[i].takenBy)e++}
-  $('#st-orders').textContent=n;$('#st-exec').textContent=14+e;
-}
-
-function timeLabel(o){
-  if(o.timeMode==='lesson')return o.lesson+'-й урок';
-  if(o.timeMode==='break')return 'перемена после '+(o.after||4)+'-го';
-  return o.exactTime||'--:--';
-}
 function priceLabel(o){return o.unit==='dc'?o.price+' DC':o.price+' ₽'}
 function totalRub(o){var b=o.unit==='dc'?o.price*10:o.price;return Math.round(o.urgent?b*1.5:b)}
 function statusHTML(o){var s=ST[o.status];return '<span class="status '+s[1]+'">'+s[0]+'</span>'}
 function payTag(o){
-  if(o.pay==='crypto')return 'Крипта '+(o.coin||'')+': ожидает подтверждения сети…';
-  if(o.pay==='dc')return '<span class="tag c">DarkCoins</span>';
-  return '<span class="tag g">наличные</span>';
+  if(o.pay==='escrow'||!o.pay)return '<span class="tag g">оплата с баланса</span>';
+  return '<span class="tag">'+esc(PAY[o.pay]||o.pay)+'</span>';
 }
 function orderCard(o,idx){
   var av=makeAvatar(o.author);
@@ -1044,14 +891,13 @@ function orderCard(o,idx){
   '</div>';
 }
 function renderFeed(){
-  var fc=$('#f-class').value,ft=$('#f-time').value,fp=$('#f-pay').value,fu=$('#f-urgent').value,fpr=parseFloat($('#f-price').value);
+  var fc=$('#f-class').value,ft=$('#f-time').value,fu=$('#f-urgent').value,fpr=parseFloat($('#f-price').value);
   var fsel=$('#f-search'),q=fsel?fsel.value.toLowerCase().trim():'';
   var sortv=$('#f-sort')?$('#f-sort').value:'new';
   var list=orders.filter(function(o){
     if(o.status==='cancelled')return false;
     if(fc&&o.klass!==fc)return false;
     if(ft&&o.timeMode!==ft)return false;
-    if(fp&&o.pay!==fp)return false;
     if(fu&&!o.urgent)return false;
     if(fpr&&totalRub(o)>fpr)return false;
     if(q){var hay=(o.title+' '+(o.desc||'')+' '+o.klass+' '+(o.room||'')+' '+(o.author||'')).toLowerCase();if(hay.indexOf(q)<0)return false}
@@ -1072,7 +918,7 @@ function renderFeed(){
     '<div class="empty" style="grid-column:1/-1"><span class="big">⌕</span>По фильтрам ничего нет.<div style="margin-top:12px"><button class="btn sm ghost" onclick="resetFilters()">[ Сбросить фильтры ]</button></div></div>';
 }
 function resetFilters(){
-  $('#f-class').value='';$('#f-time').value='';$('#f-pay').value='';$('#f-urgent').value='';$('#f-price').value='';
+  $('#f-class').value='';$('#f-time').value='';$('#f-urgent').value='';$('#f-price').value='';
   var fs=$('#f-search');if(fs)fs.value='';
   syncDropdowns();renderFeed();toast('фильтры сброшены');
 }
@@ -1080,7 +926,6 @@ function resetFilters(){
 function purgeChat(o){
   var before=o.chat.length;
   o.chat=o.chat.filter(function(m){return now()-m.at<86400000});
-  if(o.chat.length!==before&&isMock(o))saveMock();
 }
 async function openOrder(id){
   var o=orders.find(function(x){return x.id===id});if(!o)return;
@@ -1096,42 +941,34 @@ async function openOrder(id){
 }
 function closeModal(){$('#overlay').classList.remove('open');modalOrderId=null;document.body.style.overflow=''}
 function payStatusText(o){
-  if(o.pay==='cash')return 'Наличные: ожидает передачи — '+(o.dropPoint||'точка закладки');
-  if(o.pay==='crypto')return 'крипта '+(o.coin||'')+': ожидает подтверждения сети...';
-  return 'DarkCoins: '+dcAmount(o)+' DC, комиссия '+FEE_PCT+'% → '+OWNER_NICK;
+  if(o.pay&&o.pay!=='escrow')return 'старый заказ ('+(PAY[o.pay]||'legacy')+') — оплата теперь только с баланса площадки';
+  if(o.status==='pending'||o.status==='working')return 'деньги ещё у тебя · спишутся при оплате заказа';
+  if(o.status==='delivered')return 'исполнитель подтвердил выполнение · оплата заморозит сумму';
+  if(o.status==='paid')return 'деньги заморожены на площадке · подтверди получение';
+  if(o.status==='confirmed'||o.status==='completed')return 'сделка закрыта · исполнитель получил выплату';
+  if(o.status==='cancelled')return 'заказ отменён';
+  return '';
 }
 function drawModal(o){
   var av=makeAvatar(o.author);
   var isAuthor=!!user&&o.author===user.nick;
   var isExec=!!user&&o.takenBy===user.nick;
-  var payBlock='';
-  if(o.pay==='cash'){
-    payBlock='<div class="kv"><span class="k">Точка закладки</span><span class="v">'+esc(o.dropPoint||'—')+'</span></div>'+
-      '<div class="kv"><span class="k">Момент передачи</span><span class="v">'+esc(o.dropWhen||'—')+'</span></div>';
-  }else if(o.pay==='crypto'&&isAuthor&&o.status==='delivered'){
-    var c=COINS[o.coin]||COINS.XMR,amt=(totalRub(o)/c.rate).toFixed(c.dec);
-    payBlock='<div class="qrbox" style="padding:10px 0"><canvas id="m-qr" width="130" height="130"></canvas>'+
-      '<div class="coin">'+esc(o.coin)+' · '+esc(c.name)+'</div>'+
-      '<div style="color:var(--txt);font-size:16px">'+amt+' '+esc(o.coin)+' <span style="color:var(--dim);font-size:11px">≈ '+totalRub(o)+' ₽</span></div>'+
-      '<div class="addr-row"><div class="addr">'+esc(c.addr)+'</div><button class="copy-btn" onclick="copyTxt(\''+c.addr+'\',this)" aria-label="копировать адрес">'+COPY_SVG+'</button></div><div class="tag v">учебная симуляция — не переводить реально</div></div>';
-  }else if(o.pay==='dc'){
-    payBlock='<div class="kv"><span class="k">Списание</span><span class="v">'+priceLabel(o)+' (эскроу)</span></div>';
-  }
+  var payBlock='<div class="kv"><span class="k">Оплата</span><span class="v">с баланса площадки · деньги замораживаются до подтверждения</span></div>';
+  if(o.pay&&o.pay!=='escrow')payBlock='<div class="kv"><span class="k">Оплата</span><span class="v">'+esc(PAY[o.pay]||'старый заказ')+' · оплачивается с баланса</span></div>';
   var actions='';
   if(o.status==='pending'){
     if(isAuthor)actions='<button class="btn red sm" onclick="cancelOrder()">Отменить заказ</button>';
     else if(user)actions='<button class="btn solid sm" onclick="takeOrder()">[ Взять заказ ]</button>';
     else actions='<button class="btn ghost sm" onclick="closeModal();openAuth()">Войди, чтобы взять заказ</button>';
   }else if(o.status==='working'&&isExec){
-    actions='<button class="btn solid sm" onclick="setStatus(\'delivered\')">[ Отметить: доставлено ]</button>';
+    actions='<button class="btn solid sm" onclick="setStatus(\'delivered\')">[ Я выполнил ]</button>';
   }else if(o.status==='delivered'){
-    if(isAuthor){
-      var lbl=o.pay==='cash'?'Оплата передана — подтвердить':(o.pay==='crypto'?'Я отправил — проверить сеть':'Оплатить '+dcAmount(o)+' DC (комиссия '+FEE_PCT+'%)');
-      actions='<button class="btn solid sm" onclick="setStatus(\'paid\')">'+lbl+'</button>';
-    }else actions='<span class="tag v">ожидаем оплату от заказчика</span>';
-  }else if(o.status==='paid'&&isAuthor){
-    actions='<button class="btn solid sm" onclick="confirmOrder()">[ Подтвердить сделку ]</button>';
-  }else if(o.status==='confirmed'){
+    if(isAuthor)actions='<button class="btn solid sm" onclick="payEscrow()">Оплатить '+totalRub(o)+' ₽ с баланса (заморозится)</button>';
+    else actions='<span class="tag v">ждём оплату от заказчика</span>';
+  }else if(o.status==='paid'){
+    if(isAuthor)actions='<button class="btn solid sm" onclick="releaseEscrow()">Подтвердить получение — деньги уйдут исполнителю</button>';
+    else actions='<span class="tag v">деньги заморожены на площадке · ждём подтверждения заказчика</span>';
+  }else if(o.status==='confirmed'||o.status==='completed'){
     actions='<span class="tag g">сделка закрыта · чат скоро удалится</span>';
   }
   $('#modal').innerHTML=
@@ -1141,7 +978,6 @@ function drawModal(o){
     '<div class="kv"><span class="k">Куда</span><span class="v">'+esc(o.klass)+(o.room?' · '+esc(o.room):'')+'</span></div>'+
     '<div class="kv"><span class="k">Когда</span><span class="v">'+esc(TIME[o.timeMode])+' · '+esc(timeLabel(o))+'</span></div>'+
     '<div class="kv"><span class="k">Цена</span><span class="v" style="color:var(--green);font-weight:700">'+priceLabel(o)+(o.urgent?' <span class="tag r">СРОЧНО +50%</span>':'')+'</span></div>'+
-    '<div class="kv"><span class="k">Оплата</span><span class="v">'+PAY[o.pay]+(o.coin?' · '+esc(o.coin):'')+'</span></div>'+
     payBlock+
     '<div class="typing-line" id="pay-line" style="margin:10px 0 6px"></div>'+
     '<div class="kv"><span class="k">Заказчик</span><span class="v">'+avatarHTML(av)+' '+esc(o.author)+' <span class="tag v">АНОНИМ</span></span></div>'+
@@ -1151,11 +987,7 @@ function drawModal(o){
     '<div class="ttl">чат самоудаляется через <b>24:00:00</b></div>'+
     '<div class="msgs" id="chat-msgs"></div>'+
     '<div class="input"><input id="chat-inp" maxlength="200" placeholder="сообщение..." onkeydown="if(event.key===\'Enter\')sendMsg()">'+
-    '<button class="btn sm" onclick="sendMsg()">▸</button></div></div>';
-  if(o.pay==='crypto'&&isAuthor&&o.status==='delivered'){
-    var cc=COINS[o.coin]||COINS.XMR,cv=$('#m-qr');
-    if(cv)drawQR(cv,totalRub(o)+'|'+cc.addr);
-  }
+    '<button class="btn sm" onclick="sendMsg()">▶</button></div></div>';
   var inp=$('#chat-inp');
   if(inp&&!user){inp.disabled=true;inp.placeholder='войдите, чтобы писать в чат'}
 }
@@ -1173,75 +1005,76 @@ async function sendMsg(){
   if(!user){toast('сначала войди в аккаунт',true);return}
   var inp=$('#chat-inp'),v=inp.value.trim();if(!v)return;
   o.chat.push({from:user.nick,text:v,at:now()});
-  if(isMock(o))saveMock();
-  else if(sb){try{await sb.from('db_msgs').insert({order_id:o.id,sender:user.nick,body:v})}catch(e){}}
+  if(sb){try{await sb.from('db_msgs').insert({order_id:o.id,sender:user.nick,body:v})}catch(e){}}
   inp.value='';renderChat(o);
 }
 function takeOrder(){
   var o=orders.find(function(x){return x.id===modalOrderId});if(!o)return;
   if(!user){openAuth();return}
   o.status='working';o.takenBy=user.nick;
-  if(isMock(o))saveMock();
   dbOrderUpdate(o,{status:'working',taken_by:user.nick});
   drawModal(o);$('#pay-line').textContent=payStatusText(o);renderChat(o);
   toast('заказ взят · исполнитель: '+user.nick);
   updateStats();renderFeed();
 }
 var FEE_PCT=3,OWNER_NICK='darkbuy';
-function dcAmount(o){
-  return o.unit==='dc'?Math.round(o.price*(o.urgent?1.5:1)):Math.round(totalRub(o)/10);
-}
 async function setStatus(st){
   var o=orders.find(function(x){return x.id===modalOrderId});if(!o)return;
-  if(st==='paid'&&o.pay==='dc'){
-    var ok=await payDC(o);
-    if(!ok){toast('не хватает DarkCoins на балансе',true);return}
-  }
-  o.status=st;if(isMock(o))saveMock();
+  o.status=st;
   dbOrderUpdate(o,{status:st});
   drawModal(o);$('#pay-line').textContent=payStatusText(o);renderChat(o);
   toast('статус: '+ST[st][0]);
   renderFeed();updateStats();
 }
-async function payDC(o){
-  var amt=dcAmount(o);
-  if(sb){
+async function payEscrow(){
+  var o=orders.find(function(x){return x.id===modalOrderId});if(!o)return;
+  var amt=totalRub(o);
+  if(!user||(user.balance||0)<amt){toast('не хватает на балансе — пополни в кошельке',true);return}
+  var ok=false;
+  if(sb){try{var r=await sb.rpc('db_escrow_pay',{p_order_id:o.id});if(!r.error)ok=true}catch(e){}}
+  if(!ok&&sb){
+    try{await sb.from('db_orders').update({status:'paid'}).eq('id',o.id)}catch(e){}
     try{
-      var r=await sb.rpc('db_pay_order',{p_order_id:o.id,p_fee_pct:FEE_PCT});
-      if(!r.error){
-        if(user){user.balance=Math.max(0,(user.balance||0)-amt);saveUser()}
-        return true;
-      }
+      if(uid)await sb.from('db_profiles').update({balance:user.balance-amt}).eq('user_id',uid);
+      await sb.from('db_txns').insert({nick:user.nick,label:'оплата: '+o.title.slice(0,32)+' (заморожено)',val:-amt});
     }catch(e){}
   }
-  if(!user||(user.balance||0)<amt)return false;
   user.balance-=amt;
   user.txns=user.txns||[];
-  user.txns.push({t:now(),l:'оплата: '+o.title+' (в т.ч. комиссия '+FEE_PCT+'%)',v:-amt});
+  user.txns.push({t:now(),l:'оплата: '+o.title.slice(0,40)+' (заморожено)',v:-amt});
   saveUser();
-  if(sb&&!isMock(o)){
+  o.status='paid';dbOrderUpdate(o,{status:'paid'});
+  drawModal(o);$('#pay-line').textContent=payStatusText(o);renderChat(o);
+  toast('оплачено: '+amt+' ₽ заморожено на площадке');
+  renderFeed();updateStats();loadTxns();
+}
+async function releaseEscrow(){
+  var o=orders.find(function(x){return x.id===modalOrderId});if(!o)return;
+  var amt=totalRub(o);
+  var payout=Math.round(amt*(100-FEE_PCT)/100),fee=amt-payout;
+  var ok=false;
+  if(sb){try{var r=await sb.rpc('db_escrow_release',{p_order_id:o.id});if(!r.error)ok=true}catch(e){}}
+  if(!ok&&sb){
+    try{await sb.from('db_orders').update({status:'confirmed'}).eq('id',o.id)}catch(e){}
     try{
-      if(uid)await sb.from('db_profiles').update({balance:user.balance}).eq('user_id',uid);
-      var payout=Math.round(amt*(100-FEE_PCT)/100),fee=amt-payout;
-      if(o.takenBy){
-        var ex=await sb.from('db_profiles').select('balance').eq('nick',o.takenBy).maybeSingle();
-        if(ex.data)await sb.from('db_profiles').update({balance:(ex.data.balance||0)+payout}).eq('nick',o.takenBy);
-        await sb.from('db_txns').insert({nick:o.takenBy,label:'заработок: '+o.title,val:payout});
-      }
-      if(fee>0){
-        var ow=await sb.from('db_profiles').select('balance').eq('nick',OWNER_NICK).maybeSingle();
-        if(ow.data){
-          await sb.from('db_profiles').update({balance:(ow.data.balance||0)+fee}).eq('nick',OWNER_NICK);
-          await sb.from('db_txns').insert({nick:OWNER_NICK,label:'комиссия '+FEE_PCT+'%: '+o.title,val:fee});
-        }
+      var ex=await sb.from('db_profiles').select('balance').eq('nick',o.takenBy).maybeSingle();
+      if(ex.data)await sb.from('db_profiles').update({balance:(ex.data.balance||0)+payout}).eq('nick',o.takenBy);
+      await sb.from('db_txns').insert({nick:o.takenBy,label:'заработок: '+o.title.slice(0,32),val:payout});
+      var ow=await sb.from('db_profiles').select('balance').eq('nick',OWNER_NICK).maybeSingle();
+      if(ow.data){
+        await sb.from('db_profiles').update({balance:(ow.data.balance||0)+fee}).eq('nick',OWNER_NICK);
+        await sb.from('db_txns').insert({nick:OWNER_NICK,label:'комиссия '+FEE_PCT+'%: '+o.title.slice(0,32),val:fee});
       }
     }catch(e){}
   }
-  return true;
+  o.status='confirmed';dbOrderUpdate(o,{status:'confirmed'});
+  toast('исполнитель получит '+payout+' ₽ · комиссия сервиса '+fee+' ₽');
+  renderFeed();updateStats();
+  confirmOrder();
 }
 function confirmOrder(){
   var o=orders.find(function(x){return x.id===modalOrderId});if(!o)return;
-  o.status='confirmed';if(isMock(o))saveMock();
+  o.status='confirmed';
   dbOrderUpdate(o,{status:'confirmed'});
   stars=0;
   $('#modal').innerHTML='<button class="mclose" onclick="closeModal()">✕</button>'+
@@ -1266,14 +1099,13 @@ function sendReview(){
   var o=orders.find(function(x){return x.id===modalOrderId});if(!o)return;
   if(!stars){toast('выбери оценку',true);return}
   o.review={stars:stars,text:$('#rev-txt').value.trim(),from:o.author,at:now()};
-  if(isMock(o))saveMock();
   dbOrderUpdate(o,{review_stars:stars,review_text:o.review.text,review_from:o.author,review_at:new Date().toISOString()});
   closeModal();toast('отзыв отправлен. спасибо');
   renderFeed();
 }
 function cancelOrder(){
   var o=orders.find(function(x){return x.id===modalOrderId});if(!o)return;
-  o.status='cancelled';if(isMock(o))saveMock();
+  o.status='cancelled';
   dbOrderUpdate(o,{status:'cancelled'});
   closeModal();toast('заказ отменён');renderFeed();updateStats();
 }
@@ -1291,32 +1123,7 @@ function timeModeChange(){
   $('#wrap-lesson').style.display=m==='lesson'?'':'none';
   $('#wrap-after').style.display=m==='break'?'':'none';
   $('#wrap-exact').style.display=m==='exact'?'':'none';
-  if(m==='lesson')$('#o-drop-when').placeholder='тихо у двери до начала урока';
-  if(m==='break')$('#o-drop-when').placeholder='перемена после N-го урока';
-  if(m==='exact')$('#o-drop-when').placeholder='встреча в ЧЧ:ММ';
   updatePreview();
-}
-function unitChange(){
-  if(draft.pay==='cash')$('#o-unit').value='rub';
-  if(draft.pay==='dc')$('#o-unit').value='dc';
-  updatePreview();
-}
-function setPay(p){
-  draft.pay=p;
-  var bs=document.querySelectorAll('.payopts button');
-  for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-p')===p);
-  $('#coin-wrap').style.display=p==='crypto'?'':'none';
-  $('#drop-wrap').style.display=p==='cash'?'':'none';
-  var unit=$('#o-unit');
-  if(p==='cash'){unit.value='rub';unit.disabled=true}
-  else if(p==='dc'){unit.value='dc';unit.disabled=true}
-  else unit.disabled=false;
-  updatePreview();
-}
-function setCoin(c){
-  draft.coin=c;
-  var bs=document.querySelectorAll('.coinopts button');
-  for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-c')===c);
 }
 function toggleUrgent(){
   draft.urgent=!draft.urgent;
@@ -1326,16 +1133,11 @@ function toggleUrgent(){
   updatePreview();
 }
 function updatePreview(){
-  var p=parseFloat($('#o-price').value)||0,dc=$('#o-unit').value==='dc';
+  var p=parseFloat($('#o-price').value)||0;
   var tot=draft.urgent?Math.round(p*1.5):p;
-  var line='Итого к оплате: <span class="pr">'+tot+(dc?' DC':' ₽')+'</span>';
+  var line='Итого к оплате: <span class="pr">'+tot+' ₽</span>';
   if(draft.urgent)line+=' <span style="color:var(--red)">(срочность +50%)</span>';
-  if(draft.pay==='crypto'&&!dc){
-    var c=COINS[draft.coin],amt=(tot/c.rate).toFixed(c.dec);
-    line+='<br>≈ <b>'+amt+' '+draft.coin+'</b> по моковому курсу '+c.rate+' ₽';
-  }
-  if(draft.pay==='cash')line+='<br>оплата после доставки через точку закладки';
-  if(draft.pay==='dc')line+='<br>спишется с кошелька в эскроу';
+  line+='<br>спишется с баланса площадки после выполнения и подтверждения';
   $('#o-preview').innerHTML=line;
 }
 async function submitOrder(){
@@ -1344,7 +1146,6 @@ async function submitOrder(){
   var price=parseFloat($('#o-price').value);
   if(title.length<5){toast('опиши услугу (мин. 5 символов)',true);return}
   if(!price||price<=0){toast('укажи цену',true);return}
-  if(draft.pay==='cash'&&!$('#o-drop').value.trim()){toast('для наличных укажи точку закладки',true);return}
   var o={
     id:'ord-'+now()+Math.floor(Math.random()*999),
     title:title,desc:$('#o-desc').value.trim(),
@@ -1352,10 +1153,8 @@ async function submitOrder(){
     timeMode:$('#o-timeMode').value,
     lesson:+$('#o-lesson').value,after:+$('#o-after').value,
     exactTime:$('#o-exact').value||'12:00',
-    price:price,unit:$('#o-unit').value,
-    pay:draft.pay,coin:draft.pay==='crypto'?draft.coin:null,
-    dropPoint:draft.pay==='cash'?$('#o-drop').value.trim():null,
-    dropWhen:draft.pay==='cash'?$('#o-drop-when').value.trim():null,
+    price:price,unit:'rub',pay:'escrow',coin:null,
+    dropPoint:null,dropWhen:null,
     urgent:draft.urgent,
     status:'pending',author:user.nick,takenBy:null,
     createdAt:now(),chat:[],review:null,db:false
@@ -1366,116 +1165,76 @@ async function submitOrder(){
       var r=await sb.from('db_orders').insert({
         id:o.id,author:o.author,title:o.title,descr:o.desc,klass:o.klass,room:o.room,
         time_mode:o.timeMode,lesson:o.lesson,after_lesson:o.after,exact_time:o.exactTime,
-        price:o.price,unit:o.unit,pay:o.pay,coin:o.coin,
-        drop_point:o.dropPoint,drop_when:o.dropWhen,urgent:o.urgent,status:'pending'
+        price:o.price,unit:'rub',pay:'escrow',coin:null,
+        drop_point:null,drop_when:null,urgent:o.urgent,status:'pending'
       });
       saved=!r.error;
       if(r.error)toast('supabase: '+r.error.message+' — заказ сохранён локально',true);
     }catch(e){}
   }
   o.db=saved;
-  if(saved)dbOrders.unshift(o);else mockOrders.unshift(o);
+  dbOrders.unshift(o);
   rebuild();
-  $('#o-title').value='';$('#o-desc').value='';$('#o-drop').value='';$('#o-drop-when').value='';
+  $('#o-title').value='';$('#o-desc').value='';
   toast('заказ размещён в ленте');
   go('feed');
 }
 (function(){
-  var ps=document.querySelectorAll('.payopts button');
-  for(var i=0;i<ps.length;i++)ps[i].onclick=function(){setPay(this.getAttribute('data-p'))};
-  var cs=document.querySelectorAll('.coinopts button');
-  for(var k=0;k<cs.length;k++)cs[k].onclick=function(){setCoin(this.getAttribute('data-c'))};
   $('#o-price').addEventListener('input',updatePreview);
 })();
 function renderCreateGate(){
   $('#create-gate').innerHTML=user?'':'<div class="alert">Чтобы разместить заказ, войди в систему — ник + класс + PIN, без почты и телефона.</div>'+
     '<button class="btn violet sm" style="margin-bottom:14px" onclick="openAuth()">[ Создать анонимный аккаунт ]</button>';
-  setPay(draft.pay);setCoin(draft.coin);
+  updatePreview();
 }
 
 function txns(){
-  var t=dbTxns.concat(user.txns||[]);
-  for(var i=0;i<orders.length;i++){
-    var o=orders[i];
-    if(o.takenBy===user.nick&&o.status==='confirmed'&&o.pay==='dc')
-      t.push({t:o.createdAt,l:'заработано · '+o.title.slice(0,32),v:+o.price});
-  }
-  return t.sort(function(a,b){return b.t-a.t});
+  return dbTxns.concat(user.txns||[]).sort(function(a,b){return b.t-a.t});
 }
 function renderWallet(){
-  $('#wallet-gate').innerHTML=user?'':'<div class="alert">Кошелёк доступен после входа. Регистрация — 15 секунд.</div>'+
+  $('#wallet-gate').innerHTML=user?'':'<div class="alert">Кошелёк доступен после входа. Пополни баланс картой — и оплата в один тап.</div>'+
     '<button class="btn violet sm" style="margin-bottom:14px" onclick="openAuth()">[ Создать аккаунт ]</button>';
   $('#wallet-body').style.display=user?'':'none';
   if(!user)return;
   $('#w-balance').textContent=user.balance;
-  $('#w-addr').innerHTML='<div class="addr">DC-адрес: '+DC_ADDR+'</div><button class="copy-btn" onclick="copyTxt(\''+DC_ADDR+'\',this)" aria-label="копировать">'+COPY_SVG+'</button>';
-  $('#w-qr-addr').innerHTML='<div class="addr">'+DC_ADDR+'</div><button class="copy-btn" onclick="copyTxt(\''+DC_ADDR+'\',this)" aria-label="копировать">'+COPY_SVG+'</button>';
-  drawQR($('#w-qr'),DC_ADDR);
+  $('#w-addr').innerHTML='<div class="addr">Карта площадки: '+OWNER_CARD+'</div><button class="copy-btn" onclick="copyTxt(\''+OWNER_CARD+'\',this)" aria-label="копировать">'+COPY_SVG+'</button>';
+  loadTxns();
   var tx=txns();
   $('#w-txns').innerHTML=tx.length?tx.map(function(x){
-    var v=x.v>0?'<span class="plus">+'+x.v+' DC</span>':(x.v<0?'<span class="minus">'+x.v+' DC</span>':'<span style="color:var(--dim)">—</span>');
+    var v=x.v>0?'<span class="plus">+'+x.v+' ₽</span>':(x.v<0?'<span class="minus">'+x.v+' ₽</span>':'<span style="color:var(--dim)">—</span>');
     return '<div class="txn"><span>'+v+'</span><span style="color:var(--dim)">'+esc(x.l)+'</span><span class="t">'+fmtD(x.t)+'</span></div>';
-  }).join(''):'<div class="empty">Транзакций пока нет — пополни кошелёк.</div>';
+  }).join(''):'<div class="empty">Транзакций пока нет — пополни баланс.</div>';
   var wse=$('#w-stats');
   if(wse){
     var earn=0,spend=0;
     for(var wi=0;wi<tx.length;wi++){if(tx[wi].v>0)earn+=tx[wi].v;else spend-=tx[wi].v}
-    wse.innerHTML='<div><div class="n">'+earn+'</div><div class="l">заработано DC</div></div>'+
-      '<div><div class="n">'+spend+'</div><div class="l">потрачено DC</div></div>'+
+    wse.innerHTML='<div><div class="n">'+earn+'</div><div class="l">заработано ₽</div></div>'+
+      '<div><div class="n">'+spend+'</div><div class="l">потрачено ₽</div></div>'+
       '<div><div class="n">'+tx.length+'</div><div class="l">операций</div></div>'+
       '<div><div class="n">'+FEE_PCT+'%</div><div class="l">комиссия сервиса</div></div>';
   }
-  $('#w-typed').textContent='Вывод мгновенный · следов нет';
 }
-function openTopup(mode){
-  if(mode==='cash'){
-    showModal('<h3>Пополнение наличными</h3><div class="sub">передай деньги в точку закладки — DarkCoins зачислятся после подтверждения</div>'+
-      '<div class="field"><label>Сумма, ₽</label><input id="tu-amt" type="number" value="200" min="50"></div>'+
-      '<div class="kv"><span class="k">Курс</span><span class="v">10 ₽ = 1 DC</span></div>'+
-      '<div class="kv"><span class="k">Точка закладки</span><span class="v">подоконник у каб. 214, после 3 урока</span></div>'+
-      '<div class="typing-line" id="tu-line" style="margin-bottom:10px"></div>'+
-      '<button class="btn solid" style="width:100%" onclick="doTopup(10)">Подтвердить перевод</button>');
-    $('#tu-line').textContent='Наличные: ожидает передачи…';
-  }else{
-    var coins=Object.keys(COINS).map(function(k){return '<button data-c="'+k+'" class="'+(k==='XMR'?'on':'')+'">'+k+'</button>'}).join('');
-    showModal('<h3>Пополнение криптой</h3><div class="sub">учебная симуляция — реальные переводы не принимаются</div>'+
-      '<div class="coinopts" id="tu-coins">'+coins+'</div>'+
-      '<div class="field" style="margin-top:12px"><label>Сумма, ₽</label><input id="tu-amt" type="number" value="500" min="50" oninput="updTopupQR()"></div>'+
-      '<div class="qrbox" style="padding:10px 0"><canvas id="tu-qr" width="130" height="130"></canvas><div class="addr-row" id="tu-addr"></div></div>'+
-      '<div class="typing-line" id="tu-line" style="margin-bottom:10px"></div>'+
-      '<button class="btn violet" style="width:100%" onclick="doTopup(10)">Я отправил — ждать сеть</button>');
-    updTopupQR();
-    $('#tu-line').textContent='Крипта: ожидает подтверждения сети…';
-  }
+function openTopup(){
+  showModal('<h3>Пополнение баланса</h3><div class="sub">переведи деньги на карту площадки из банковского приложения или через СБП — баланс зачислится сразу. деньги хранятся на площадке и возвращаются, если сделка не состоялась</div>'+
+    '<div class="kv"><span class="k">Карта площадки</span><span class="v"><span class="addr-row" style="display:inline-flex"><span class="addr">'+OWNER_CARD+'</span><button class="copy-btn" onclick="copyTxt(\''+OWNER_CARD+'\',this)" aria-label="копировать">'+COPY_SVG+'</button></span></span></div>'+
+    '<div class="field"><label>Сумма перевода, ₽</label><input id="tu-amt" type="number" value="200" min="50"></div>'+
+    '<div class="kv"><span class="k">Комиссия</span><span class="v">пополнение — 0 ₽ · сервис берёт 3% с исполнителя при сделке</span></div>'+
+    '<button class="btn solid" style="width:100%;margin-top:14px" onclick="doTopup()">Я перевёл — зачислить на баланс</button>');
 }
-function updTopupQR(){
-  var coin='XMR',active=document.querySelector('#tu-coins button.on');
-  if(active)coin=active.getAttribute('data-c');
-  var bs=document.querySelectorAll('#tu-coins button');
-  for(var i=0;i<bs.length;i++)bs[i].onclick=function(){
-    var all=document.querySelectorAll('#tu-coins button');
-    for(var k=0;k<all.length;k++)all[k].classList.remove('on');
-    this.classList.add('on');updTopupQR();
-  };
-  var c=COINS[coin],amt=parseFloat($('#tu-amt').value)||500;
-  $('#tu-addr').innerHTML='<div class="addr">'+esc(c.addr)+' · ≈'+(amt/c.rate).toFixed(c.dec)+' '+esc(coin)+'</div><button class="copy-btn" onclick="copyTxt(\''+c.addr+'\',this)" aria-label="копировать">'+COPY_SVG+'</button>';
-  drawQR($('#tu-qr'),amt+'|'+c.addr);
-}
-async function doTopup(rate){
+async function doTopup(){
   var amt=parseFloat($('#tu-amt').value);
   if(!amt||amt<=0){toast('укажи сумму',true);return}
-  var dc=Math.round(amt/rate);
-  user.balance=(user.balance||0)+dc;
+  user.balance=(user.balance||0)+amt;
   user.txns=user.txns||[];
-  user.txns.push({t:now(),l:'пополнение · наличные / закладка',v:+dc});
+  user.txns.push({t:now(),l:'пополнение · карта → площадка',v:+amt});
   saveUser();
   if(sb){
     try{
-      await sb.from('db_txns').insert({nick:user.nick,label:'пополнение · наличные / закладка',val:dc});
+      await sb.from('db_txns').insert({nick:user.nick,label:'пополнение · карта → площадка',val:amt});
       if(uid)await sb.from('db_profiles').update({balance:user.balance}).eq('user_id',uid);
     }catch(e){}
   }
-  closeModal();toast('+'+dc+' DC зачислено');renderWallet();
+  closeModal();toast('+'+amt+' ₽ зачислено на баланс');renderWallet();
 }
 
 function myTab(t){
@@ -1524,12 +1283,12 @@ function renderProfile(){
       '<div class="pstats">'+
         '<div><div class="n">'+created+'</div><div class="l">заказов создано</div></div>'+
         '<div><div class="n">'+done+'</div><div class="l">выполнено</div></div>'+
-        '<div><div class="n">'+earn+'</div><div class="l">заработано DC</div></div>'+
-        '<div><div class="n">'+spend+'</div><div class="l">потрачено DC</div></div>'+
+        '<div><div class="n">'+earn+'</div><div class="l">заработано ₽</div></div>'+
+        '<div><div class="n">'+spend+'</div><div class="l">потрачено ₽</div></div>'+
       '</div>'+
       '<div class="kv" style="margin-top:12px"><span class="k">Рейтинг</span><span class="v"><span class="stars">'+starStr(+avg)+'</span> '+avg+' / 5</span></div>'+
-      '<div class="kv"><span class="k">Баланс</span><span class="v" style="color:var(--green)">'+user.balance+' DC</span></div>'+
-      '<div class="kv"><span class="k">Личные данные</span><span class="v" style="color:var(--green)">не собраны · их нет</span></div>'+
+      '<div class="kv"><span class="k">Баланс</span><span class="v" style="color:var(--green)">'+user.balance+' ₽</span></div>'+
+      '<div class="kv"><span class="k">Личные данные</span><span class="v" style="color:var(--green)">email скрыт · другие видят только ник</span></div>'+
       '<div class="row" style="margin-top:14px">'+
         '<button class="btn sm ghost" onclick="regenAvatar()">[ ⟳ сменить аватар ]</button>'+
         '<button class="btn sm ghost" onclick="go(\'settings\')">[ Настройки ]</button>'+
@@ -1563,8 +1322,8 @@ function logout(){
   uid=null;localStorage.removeItem(LS_U);user=null;closeModal();go('home');openAuth();toast('сессия стёрта');
 }
 function wipeMe(){
-  localStorage.removeItem(LS_U);localStorage.removeItem(LS_M);
-  user=null;uid=null;mockOrders=seedOrders();saveMock();rebuild();renderFeed();updateStats();
+  localStorage.removeItem(LS_U);
+  user=null;uid=null;rebuild();renderFeed();updateStats();
   closeModal();closeAuth();go('home');openAuth();toast('все данные удалены из браузера');
 }
 
@@ -1577,17 +1336,75 @@ function openAuth(){
 function closeAuth(){$('#auth-overlay').classList.remove('open');document.body.style.overflow=''}
 function drawAuth(){
   $('#auth-modal').innerHTML=
-    '<h2>Создание аккаунта</h2>'+
-    '<div class="sub">без почты. без телефона. без имён. только ник, класс и PIN.</div>'+
-    '<div class="alert">не используй реальное имя в никнейме и никогда не сообщай личные данные</div>'+
-    '<div class="avatar-pick">'+avatarHTML(regAv)+'<div style="font-size:12px;color:var(--dim)">аватар сгенерирован автоматически<br><button class="btn sm ghost" style="margin-top:6px" onclick="openAuth()">⟳ перегенерировать</button></div></div>'+
+    '<h2>Dark Buy</h2>'+
+    '<div class="sub">лента открыта всем · покупать и продавать — после входа</div>'+
+    '<button class="btn solid" style="width:100%;background:#fff;color:#111;border-color:#fff;display:flex;align-items:center;justify-content:center;gap:9px" onclick="loginGoogle()">'+
+    '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.3 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.4-5.6l-7.5-5.8c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.7-3.8-13.6-9.2l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>'+
+    'Продолжить с Google</button>'+
+    '<button class="btn violet" style="width:100%;margin-top:8px" onclick="drawNickAuth()">войти по нику и PIN</button>'+
+    '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeAuth()">просто посмотреть без входа</button>';
+}
+function drawNickAuth(){
+  $('#auth-modal').innerHTML=
+    '<h2>Ник + PIN</h2>'+
+    '<div class="sub">без почты и телефона · вход или создание аккаунта</div>'+
     '<div class="field"><label>Никнейм <b>*</b> <span style="color:var(--dim)">(a-z, 0-9, _, 3-16)</span></label><input id="r-nick" maxlength="16" placeholder="void_7B"></div>'+
     '<div class="field"><label>Класс <b>*</b></label><select id="r-class">'+CLASSES.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></div>'+
     '<div class="field"><label>PIN-код <b>*</b> <span style="color:var(--dim)">(4-6 цифр)</span></label><input id="r-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" onkeydown="if(event.key===\'Enter\')register()"></div>'+
-    '<button class="btn solid" style="width:100%" onclick="register()">[ Создать анонимный аккаунт ]</button>'+
+    '<button class="btn solid" style="width:100%" onclick="register()">[ Создать аккаунт ]</button>'+
     '<button class="btn violet" style="width:100%;margin-top:8px" onclick="loginNick()">войти по нику и PIN</button>'+
-    '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="demoLogin()">войти как случайный аноним (демо)</button>';
+    '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="drawAuth()">← назад</button>';
   initDropdowns($('#auth-modal'));
+}
+async function loginGoogle(){
+  if(!sb){toast('supabase недоступен',true);return}
+  try{
+    await sb.auth.signInWithOAuth({provider:'google',redirectTo:location.origin+location.pathname});
+  }catch(e){toast('не удалось запустить вход через Google',true)}
+}
+async function checkGoogleProfile(){
+  if(!sb||!uid||user)return;
+  try{
+    var res=await sb.from('db_profiles').select('*').eq('user_id',uid).maybeSingle();
+    if(res.data){
+      user=mkLocalUser(res.data.nick,res.data.klass,'',{s:res.data.avatar_s,c:res.data.avatar_c},res.data.balance||0);
+      user.joined=res.data.joined?new Date(res.data.joined).getTime():now();
+      saveUser();
+      updateStats();go('home');
+      toast('с возвращением, '+user.nick);
+    }else{
+      drawFinishSignup();
+    }
+  }catch(e){}
+}
+function drawFinishSignup(){
+  $('#auth-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  $('#auth-modal').innerHTML=
+    '<h2>Последний шаг</h2>'+
+    '<div class="sub">email нигде не показывается · другие видят только ник</div>'+
+    '<div class="avatar-pick">'+avatarHTML(makeAvatar('g-'+(uid||'x')))+'<div style="font-size:12px;color:var(--dim)">аватар сгенерирован автоматически</div></div>'+
+    '<div class="field"><label>Никнейм <b>*</b> <span style="color:var(--dim)">(a-z, 0-9, _, 3-16)</span></label><input id="r-nick" maxlength="16" placeholder="void_7B"></div>'+
+    '<div class="field"><label>Класс <b>*</b></label><select id="r-class">'+CLASSES.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></div>'+
+    '<button class="btn solid" style="width:100%" onclick="finishSignup()">[ Начать ]</button>';
+  initDropdowns($('#auth-modal'));
+}
+async function finishSignup(){
+  if(!sb){toast('supabase недоступен',true);return}
+  var nick=$('#r-nick').value.trim();
+  if(!/^[a-zA-Z0-9_]{3,16}$/.test(nick)){toast('ник: 3-16 символов, латиница/цифры/_',true);return}
+  var klass=$('#r-class').value,av=makeAvatar('g-'+(uid||'x'));
+  try{
+    var ex=await sb.from('db_profiles').select('nick').eq('nick',nick).maybeSingle();
+    if(ex.data){toast('такой ник уже занят',true);return}
+    var ins=await sb.from('db_profiles').insert({user_id:uid,nick:nick,klass:klass,pin_hash:'google',avatar_s:av.s,avatar_c:av.c,balance:0});
+    if(ins.error){toast(ins.error.message,true);return}
+  }catch(e){toast('ошибка: '+((e&&e.message)||'неизвестно'),true);return}
+  user=mkLocalUser(nick,klass,'',av,0);
+  saveUser();closeAuth();
+  updateStats();
+  toast('готово. добро пожаловать, '+nick);
+  go('feed');syncOrders();loadTxns();
 }
 function mkLocalUser(nick,klass,pin,av,balance){
   return {nick:nick,klass:klass,pin:pin,av:av,balance:balance||0,joined:now(),txns:[]};
@@ -1622,9 +1439,7 @@ async function loginNick(){
   if(!sb){toast('supabase недоступен',true);return}
   var nick=$('#r-nick').value.trim(),pin=$('#r-pin').value.trim();
   if(!/^[a-zA-Z0-9_]{3,16}$/.test(nick)||!/^\d{4,6}$/.test(pin)){toast('заполни ник и PIN',true);return}
-  var pph=null;try{pph=localStorage.getItem('dbuy_ppin')}catch(e){}
   var ph=await sha256(pin);
-  if(pph&&ph===pph){enterPanic(true);return}
   try{
     var res=await sb.from('db_profiles').select('*').eq('nick',nick).maybeSingle();
     if(!res.data){toast('ник не найден',true);return}
@@ -1641,13 +1456,6 @@ async function loginNick(){
     go('feed');syncOrders();loadTxns();
   }catch(e){toast('ошибка входа: '+((e&&e.message)||'неизвестно'),true)}
 }
-function demoLogin(){
-  var nicks=['shadow_9A','n0name','byte_kid','x_ray_7V','hush42'];
-  var nick=nicks[Math.floor(Math.random()*nicks.length)]+'_'+Math.floor(Math.random()*90+10);
-  user={nick:nick,klass:CLASSES[Math.floor(Math.random()*CLASSES.length)],pin:'0000',av:makeAvatar(nick),balance:120,joined:now(),txns:[{t:now()-3600000,l:'демо-бонус новичку',v:120}]};
-  saveUser();closeAuth();toast('демо-вход: '+nick+' · +120 DC бонус');go('feed');
-}
-
 function showModal(html){
   $('#modal').innerHTML='<button class="mclose" onclick="closeModal()">✕</button>'+html;
   $('#overlay').classList.add('open');
@@ -1687,8 +1495,6 @@ function renderSettings(){
     '<button class="sw'+(SET.anim?' on':'')+'" onclick="toggleAnim()" aria-label="Анимации"></button></div>'+
     '<div class="set-row"><div><b>Эффект стекла</b><div class="set-sub">прозрачные шапка и модалки</div></div>'+
     '<button class="sw'+(SET.glass?' on':'')+'" onclick="toggleGlass()" aria-label="Стекло"></button></div>'+
-    '<div class="set-row"><div><b>Панический PIN</b><div class="set-sub">введи его вместо обычного на входе (или 5 тапов по логотипу) — откроется невинный «Школьный портал», данные устройства сотрутся. выход: 5 тапов по заголовку портала. без действий 5 минут — сайт прячется сам (без стирания)</div>'+
-    '<div class="row" style="margin-top:10px;max-width:280px"><input id="ppin" type="password" inputmode="numeric" maxlength="6" placeholder="4-6 цифр"><button class="btn sm" onclick="setPanicPin()">Задать</button></div></div></div>'+
     '<div class="set-row"><div><b>Компактный режим</b><div class="set-sub">меньше отступов — больше данных</div></div>'+
     '<button class="sw'+(SET.density==='compact'?' on':'')+'" onclick="setDensity(\''+(SET.density==='compact'?'normal':'compact')+'\')" aria-label="Компактный"></button></div>';
 }
@@ -1763,7 +1569,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDropdo
   for(var bi=0;bi<nbs.length;bi++)nbs[bi].addEventListener('click',function(){nv.classList.remove('open');bg.classList.remove('open')});
 })();
 (function(){
-  var fids=['f-class','f-time','f-pay','f-urgent'];
+  var fids=['f-class','f-time','f-urgent'];
   for(var fi=0;fi<fids.length;fi++)document.getElementById(fids[fi]).addEventListener('change',renderFeed);
   document.getElementById('f-price').addEventListener('input',renderFeed);
   document.getElementById('f-search').addEventListener('input',renderFeed);
@@ -1773,42 +1579,9 @@ initSb();
 loadLocal();
 rebuild();
 fillClassSelects();initDropdowns();loadSet();applySet();
-setPay('cash');setCoin('XMR');timeModeChange();
+timeModeChange();
 go('home');
 updateStats();
-if(!user)setTimeout(openAuth,700);
-function enterPanic(wipe){
-  if(wipe){
-    try{localStorage.removeItem(LS_U);localStorage.removeItem(LS_M)}catch(e){}
-    user=null;uid=null;
-    if(sb){try{sb.auth.signOut()}catch(e){}}
-  }
-  var _b=document.getElementById('burger'),_n=document.getElementById('nav');
-  if(_b&&_n){_b.classList.remove('open');_n.classList.remove('open')}
-  closeModal();closeAuth();
-  document.body.classList.add('panicked');
-  window.scrollTo(0,0);
-}
-async function setPanicPin(){
-  var v=$('#ppin').value.trim();
-  if(!/^\d{4,6}$/.test(v)){toast('панический PIN: 4-6 цифр',true);return}
-  if(user&&v===user.pin){toast('панический PIN не должен совпадать с обычным',true);return}
-  try{localStorage.setItem('dbuy_ppin',await sha256(v))}catch(e){}
-  $('#ppin').value='';toast('панический PIN задан');
-}
-(function panicFx(){
-  var taps=0,tapT=0;
-  function bump(){var t=now();if(t-tapT>2500)taps=0;tapT=t;taps++;return taps>=5}
-  var lg=document.querySelector('.logo');
-  if(lg)lg.addEventListener('click',function(){if(bump()){taps=0;enterPanic(true)}});
-  var dt=document.getElementById('decoy-title');
-  if(dt)dt.addEventListener('click',function(){if(bump()){taps=0;document.body.classList.remove('panicked');openAuth()}});
-  var idleT=null;
-  function arm(){clearTimeout(idleT);idleT=setTimeout(function(){if(user&&!document.body.classList.contains('panicked'))enterPanic(false)},300000)}
-  var evs=['click','keydown','touchstart','scroll'];
-  for(var ei=0;ei<evs.length;ei++)document.addEventListener(evs[ei],function(){arm()},{passive:true});
-  arm();
-})();
 (function initTheme(){
   var btn=document.getElementById('theme-btn');
   var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -1855,6 +1628,7 @@ function initRealtime(){
       if(s.data&&s.data.session)uid=s.data.session.user.id;
     }catch(e){}
     await refreshProfile();
+    await checkGoogleProfile();
     try{await sb.from('db_msgs').delete().lt('created_at',new Date(Date.now()-86400000).toISOString())}catch(e){}
     initRealtime();
     setInterval(function(){try{sb.from('db_msgs').delete().lt('created_at',new Date(Date.now()-86400000).toISOString())}catch(e){}},3600000);

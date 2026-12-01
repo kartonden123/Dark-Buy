@@ -169,3 +169,98 @@ create index if not exists idx_orders_created on db_orders(created_at desc);
 create index if not exists idx_msgs_order on db_msgs(order_id);
 create index if not exists idx_msgs_created on db_msgs(created_at);
 create index if not exists idx_txns_nick on db_txns(nick);
+
+-- ===== Escrow (balance held on platform, released on buyer confirm) =====
+-- Buyer pays from balance: money is frozen (status pending -> paid)
+create or replace function db_escrow_pay(p_order_id text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order db_orders;
+  v_amt numeric;
+begin
+  select * into v_order from db_orders where id = p_order_id;
+  if not found then
+    raise exception 'order not found';
+  end if;
+  if v_order.status <> 'delivered' then
+    raise exception 'order is not awaiting payment';
+  end if;
+  if v_order.author <> (select nick from db_profiles where user_id = auth.uid()) then
+    raise exception 'only the buyer can pay';
+  end if;
+  v_amt := round(v_order.price * case when v_order.urgent then 1.5 else 1 end);
+  if v_order.unit = 'dc' then
+    v_amt := round(v_amt / 10);
+  end if;
+
+  update db_profiles
+    set balance = balance - v_amt
+    where user_id = auth.uid() and balance >= v_amt;
+  if not found then
+    raise exception 'insufficient balance';
+  end if;
+
+  insert into db_txns (nick, label, val)
+  values ((select nick from db_profiles where user_id = auth.uid()),
+          'оплата: ' || left(v_order.title, 32) || ' (заморожено)', -v_amt);
+
+  update db_orders set status = 'paid' where id = p_order_id;
+end;
+$$;
+
+-- Buyer confirms receipt: executor gets 97%, 3% fee to 'darkbuy'
+create or replace function db_escrow_release(p_order_id text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order db_orders;
+  v_amt numeric;
+  v_payout numeric;
+  v_fee numeric;
+  v_buyer text;
+begin
+  select * into v_order from db_orders where id = p_order_id;
+  if not found then
+    raise exception 'order not found';
+  end if;
+  if v_order.status <> 'paid' then
+    raise exception 'order is not in escrow';
+  end if;
+  select nick into v_buyer from db_profiles where user_id = auth.uid();
+  if v_order.author <> v_buyer then
+    raise exception 'only the buyer can release';
+  end if;
+
+  v_amt := round(v_order.price * case when v_order.urgent then 1.5 else 1 end);
+  if v_order.unit = 'dc' then
+    v_amt := round(v_amt / 10);
+  end if;
+  v_payout := round(v_amt * 97 / 100);
+  v_fee := v_amt - v_payout;
+
+  insert into db_profiles (user_id, nick, klass, pin_hash, balance)
+  values (gen_random_uuid(), 'darkbuy', '', 'system', 0)
+  on conflict (nick) do nothing;
+
+  if v_order.taken_by is not null then
+    update db_profiles set balance = balance + v_payout where nick = v_order.taken_by;
+    insert into db_txns (nick, label, val)
+    values (v_order.taken_by, 'заработок: ' || left(v_order.title, 32), v_payout);
+  end if;
+
+  if v_fee > 0 then
+    update db_profiles set balance = balance + v_fee where nick = 'darkbuy';
+    insert into db_txns (nick, label, val)
+    values ('darkbuy', 'комиссия 3%: ' || left(v_order.title, 32), v_fee);
+  end if;
+
+  update db_orders set status = 'confirmed' where id = p_order_id;
+end;
+$$;
