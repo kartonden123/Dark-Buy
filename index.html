@@ -1454,8 +1454,13 @@ function drawGateReg(){
 async function loginGoogle(){
   if(!sb){toast('supabase недоступен',true);return}
   try{
-    await sb.auth.signInWithOAuth({provider:'google',redirectTo:location.origin+location.pathname});
-  }catch(e){toast('не удалось запустить вход через Google',true)}
+    var r=await sb.auth.signInWithOAuth({provider:'google',redirectTo:location.origin+location.pathname});
+    if(r&&r.error){
+      var m=String(r.error.message||'').toLowerCase();
+      if(m.indexOf('provider')>=0||m.indexOf('unsupported')>=0||m.indexOf('invalid')>=0)toast('Google-вход ещё не подключён — войди по нику и PIN',true);
+      else toast('не удалось запустить вход через Google',true);
+    }
+  }catch(e){toast('Google-вход ещё не подключён — войди по нику и PIN',true)}
 }
 async function checkGoogleProfile(){
   if(!sb||!uid||user)return;
