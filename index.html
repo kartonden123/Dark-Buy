@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Dark Buy — анонимная доска заказов</title>
+<title>Dark Buy — школьная доска заказов</title>
 <script>document.documentElement.dataset.theme=(function(){try{var t=localStorage.getItem('dbuy_theme');if(!t||t==='auto')return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');return t}catch(e){return 'light'}})();</script>
 <meta name="theme-color" content="#111014">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -543,9 +543,9 @@ html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
 
   <section class="view" id="v-home">
     <div class="hero">
-      <h1>Анонимные заказы<br><span class="accent">в твоей школе</span></h1>
-      <div class="slogan">Анонимно · Быстро · В твоей школе</div>
-      <p class="sub">Закрытая доска заказов внутри школы. Сок к уроку, конспект на перемену, помощь с домашкой — без имён, без карт, без следов. Никнейм, класс и PIN — вот и весь аккаунт.</p>
+      <h1>Заказы и подработки<br><span class="accent">в твоей школе</span></h1>
+      <div class="slogan">Быстро · Безопасно · В твоей школе</div>
+      <p class="sub">Закрытая доска заказов внутри школы. Сок к уроку, конспект на перемену, помощь с домашкой. Общение — под никнеймами, а деньги — через защищённый счёт площадки: они уходят исполнителю только после твоего подтверждения.</p>
       <div class="cta">
         <button class="btn solid" onclick="go('create')">Заказать</button>
         <button class="btn violet" onclick="go('feed')">Стать исполнителем</button>
@@ -553,8 +553,8 @@ html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
       <div class="hero-stats">
         <div><div class="n" id="st-orders">0</div><div class="l">активных заказов</div></div>
         <div><div class="n" id="st-exec">0</div><div class="l">исполнителей online</div></div>
-        <div><div class="n">0 сек</div><div class="l">хранение личных данных</div></div>
-        <div><div class="n">100%</div><div class="l">анонимно</div></div>
+        <div><div class="n">100%</div><div class="l">оплата через счёт площадки</div></div>
+        <div><div class="n">3%</div><div class="l">комиссия площадки</div></div>
       </div>
     </div>
 
@@ -563,7 +563,7 @@ html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
       <div class="card" style="--d:0ms"><div class="num">Шаг 1</div><h3>Создай заказ</h3><p>Что нужно, в какой класс, к какому уроку. Оплата — только с внутреннего баланса площадки.</p></div>
       <div class="card" style="--d:60ms"><div class="num">Шаг 2</div><h3>Исполнитель берёт</h3><p>Аноним из твоей школы откликается в чате. Общение — только под никнеймами.</p></div>
       <div class="card" style="--d:120ms"><div class="num">Шаг 3</div><h3>Тихая доставка</h3><p>У двери во время урока, на перемене или в точное время. Никаких свидетелей.</p></div>
-      <div class="card" style="--d:180ms"><div class="num">Шаг 4</div><h3>Анонимная оплата</h3><p>Деньги замораживаются на площадке. Подтверждаешь получение — исполнитель получает 97%. Чат самоуничтожится через 24 часа.</p></div>
+      <div class="card" style="--d:180ms"><div class="num">Шаг 4</div><h3>Защищённая оплата</h3><p>Деньги замораживаются на площадке. Подтверждаешь получение — исполнитель получает 97%. Чат самоуничтожится через 24 часа.</p></div>
     </div>
   </section>
 
@@ -673,7 +673,7 @@ html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
     <div class="card panel" style="margin-top:14px">
       <div class="set-row" style="border-bottom:none"><div><b>Данные аккаунта</b><div class="set-sub">ни имён, ни карт, ни почт — стереть можно в любой момент</div></div></div>
       <button class="btn sm red" onclick="confirmWipe()">Стереть все данные</button>
-      <div class="set-sub" style="margin-top:12px">Dark Buy · Beta 1.0 · платежи — учебная симуляция</div>
+      <div class="set-sub" style="margin-top:12px">Dark Buy · Beta 1.0 · только легальные услуги · оплата — рубли через счёт площадки</div>
     </div>
   </section>
 
@@ -704,7 +704,7 @@ html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
       <div class="card"><div class="num">Правило</div><h3>Только легальные услуги</h3><p>Донести сок, принести конспект, помочь с домашкой. Всё опасное, незаконное или нарушающее устав школы — запрещено и удаляется модерацией.</p></div>
       <div class="card"><div class="num">Правило</div><h3>Не раскрывай личные данные</h3><p>Ни своё, ни чужое. Никнейм, класс и время — вот весь контекст, который нужен для сделки.</p></div>
       <div class="card"><div class="num">Правило</div><h3>Модерация 24/7</h3><p>Заказы и чаты проверяются автоматически. Нарушения — мгновенный бан аккаунта без возможности восстановления.</p></div>
-      <div class="card"><div class="num">Правило</div><h3>Мы ничего не храним</h3><p>Ни имён, ни карт, ни почт. Регистрация — ник + класс + PIN. Чаты удаляются через 24 часа. Нечего украсть — нечего терять.</p></div>
+      <div class="card"><div class="num">Правило</div><h3>Деньги под защитой</h3><p>Вход — через Google, но другие видят только твой никнейм. Деньги держатся на счёте площадки и уходят исполнителю после твоего подтверждения. Чаты удаляются через 24 часа.</p></div>
     </div>
     <div class="card panel" style="margin-top:14px">
       <div class="sec-title" style="margin:0 0 8px"><h2 style="font-size:14px">Памятка по оплате</h2></div>
@@ -1183,8 +1183,8 @@ async function submitOrder(){
   $('#o-price').addEventListener('input',updatePreview);
 })();
 function renderCreateGate(){
-  $('#create-gate').innerHTML=user?'':'<div class="alert">Чтобы разместить заказ, войди в систему — ник + класс + PIN, без почты и телефона.</div>'+
-    '<button class="btn violet sm" style="margin-bottom:14px" onclick="openAuth()">[ Создать анонимный аккаунт ]</button>';
+  $('#create-gate').innerHTML=user?'':'<div class="alert">Чтобы разместить заказ, войди в систему — через Google — другие увидят только твой никнейм.</div>'+
+    '<button class="btn violet sm" style="margin-bottom:14px" onclick="openAuth()">[ Войти через Google ]</button>';
   updatePreview();
 }
 
@@ -1322,7 +1322,7 @@ function regenAvatar(){
   renderProfile();toast('аватар обновлён');
 }
 function confirmLogout(){
-  showModal('<h3>Выйти из сессии?</h3><div class="sub">аккаунт и данные останутся — потом войдёшь по нику и PIN</div>'+
+  showModal('<h3>Выйти из сессии?</h3><div class="sub">аккаунт и данные останутся — потом войдёшь снова</div>'+
     '<div class="row" style="margin-top:16px"><button class="btn" onclick="closeModal()">Остаться</button><button class="btn solid" onclick="logout()">Выйти</button></div>');
 }
 function confirmWipe(){
