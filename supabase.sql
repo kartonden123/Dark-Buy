@@ -271,3 +271,16 @@ create policy p_del on db_profiles for delete to authenticated using (auth.uid()
 
 drop policy if exists t_del on db_txns;
 create policy t_del on db_txns for delete to authenticated using (true);
+
+-- ===== Lava top-ups ledger (used by edge functions lava-create / lava-webhook) =====
+create table if not exists db_topups (
+  order_id text primary key,
+  nick text not null,
+  amount int not null,
+  status text default 'pending',
+  created_at timestamptz default now()
+);
+alter table db_topups enable row level security;
+drop policy if exists tp_sel on db_topups;
+create policy tp_sel on db_topups for select to authenticated using (true);
+create index if not exists idx_topups_nick on db_topups(nick);
