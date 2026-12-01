@@ -1227,11 +1227,29 @@ async function doLavaTopup(){
   if(!sb){toast('supabase недоступен',true);return}
   toast('создаём счёт...');
   try{
-    var r=await sb.functions.invoke('lava-create',{body:{amount:amt}});
+    var r=await sb.functions.invoke('lava-create',{body:{amount:amt,origin:location.origin+location.pathname}});
     if(r.error||!r.data||!r.data.url)throw(r.error||new Error('нет ссылки'));
     closeModal();
     window.location.href=r.data.url;
   }catch(e){toast('Lava недоступна — пополни переводом на карту',true)}
+}
+async function checkLavaReturn(){
+  try{
+    var q=new URLSearchParams(location.search);
+    var inv=q.get('invoiceId');
+    if(!inv||!sb)return;
+    history.replaceState(null,'',location.pathname);
+    toast('проверяем оплату...');
+    var r=await sb.functions.invoke('lava-verify',{body:{invoiceId:inv}});
+    if(r.data&&r.data.paid&&r.data.credited){
+      toast('✓ оплата зачислена · баланс '+r.data.balance+' ₽');
+      await loadTxns();
+    }else if(r.data&&r.data.paid){
+      toast('эта оплата уже зачислена');
+    }else{
+      toast('оплата не найдена — если заплатил, зачислится автоматически',true);
+    }
+  }catch(e){toast('не удалось проверить оплату — баланс зачислится автоматически',true)}
 }
 async function doTopup(){
   var amt=parseFloat($('#tu-amt').value);
@@ -1653,6 +1671,7 @@ function initRealtime(){
   await syncOrders();
   booted=true;
   await loadTxns();
+  checkLavaReturn();
   setInterval(syncOrders,30000);
 })();
 </script>

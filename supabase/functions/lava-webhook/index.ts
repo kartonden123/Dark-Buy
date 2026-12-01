@@ -1,44 +1,61 @@
 // Supabase Edge Function: lava-webhook
-// Receives Lava Business payment webhooks, verifies signature,
-// credits the user's platform balance exactly once.
-// Required secrets (supabase secrets set):
-//   LAVA_WEBHOOK_SECRET  (in Lava dashboard: "дополнительный ключ")
-// Lava docs: https://dev.lava.ru/business-webhook
-// Header Signature = HMAC-SHA256(rawBody, additionalKey)
+// Receives lava.top payment webhooks (auth: X-Api-Key header) and credits pending top-ups exactly once.
+// Required secrets: LAVA_API_KEY, LAVA_OFFER_ID
+// Webhook payload: {eventType, product:{id,title}, buyer:{email}, contractId, amount, currency, timestamp, status}
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-async function hmacHex(key: string, msg: string): Promise<string> {
-  const enc = new TextEncoder()
-  const k = await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-  const sig = await crypto.subtle.sign('HMAC', k, enc.encode(msg))
-  return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('')
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'GET' || req.method === 'HEAD') return new Response('ok')
-  if (req.method !== 'POST') return new Response('method', { status: 405 })
+  if (req.method !== 'POST') return json({ error: 'method' }, 405)
 
-  const raw = await req.text()
-  const sig = req.headers.get('Signature') ?? ''
-  const calc = await hmacHex(Deno.env.get('LAVA_WEBHOOK_SECRET')!, raw)
-  if (calc !== sig.toLowerCase()) return new Response('bad signature', { status: 403 })
+  const apiKey = Deno.env.get('LAVA_API_KEY')
+  const offerId = Deno.env.get('LAVA_OFFER_ID')
+  if (!apiKey) return json({ error: 'not configured' }, 503)
 
-  let ev: { orderId?: string; status?: string } = {}
-  try { ev = JSON.parse(raw) } catch { return new Response('bad json', { status: 400 }) }
-  if (!ev.orderId || ev.status !== 'success') return new Response('ok')
+  if ((req.headers.get('X-Api-Key') ?? '') !== apiKey) return json({ error: 'unauthorized' }, 401)
+
+  const payload = await req.json().catch(() => null)
+  if (!payload || payload.eventType !== 'payment.success') return json({ ok: true })
+  if (offerId && payload.product?.id && payload.product.id !== offerId) return json({ ok: true })
+
+  const amount = Math.round(Number(payload.amount))
+  const email = String(payload.buyer?.email ?? '').toLowerCase()
+  if (!amount || amount <= 0 || !email) return json({ ok: true })
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
-  const { data: t } = await admin.from('db_topups').select('*').eq('order_id', ev.orderId).maybeSingle()
-  if (!t || t.status === 'paid') return new Response('ok')
-
-  await admin.from('db_topups').update({ status: 'paid' }).eq('order_id', ev.orderId)
-
-  const { data: prof } = await admin.from('db_profiles').select('balance').eq('nick', t.nick).maybeSingle()
-  if (prof) {
-    await admin.from('db_profiles').update({ balance: (prof.balance || 0) + t.amount }).eq('nick', t.nick)
+  let userId: string | null = null
+  for (let page = 1; page <= 10; page++) {
+    const { data: list } = await admin.auth.admin.listUsers({ page, perPage: 500 })
+    const users = list?.users ?? []
+    const found = users.find((u) => (u.email ?? '').toLowerCase() === email)
+    if (found) {
+      userId = found.id
+      break
+    }
+    if (users.length < 500) break
   }
-  await admin.from('db_txns').insert({ nick: t.nick, label: 'пополнение · Lava', val: t.amount })
+  if (!userId) return json({ ok: true })
 
-  return new Response('ok')
+  const { data: prof } = await admin.from('db_profiles').select('nick,balance').eq('user_id', userId).maybeSingle()
+  if (!prof) return json({ ok: true })
+  const nick = prof.nick as string
+
+  const { data: pending } = await admin.from('db_topups')
+    .select('order_id').eq('nick', nick).eq('amount', amount).eq('status', 'pending')
+    .order('created_at', { ascending: true }).limit(1)
+  const row = pending && pending[0]
+  if (!row) return json({ ok: true })
+
+  const { data: won } = await admin.from('db_topups')
+    .update({ status: 'paid' }).eq('order_id', row.order_id).eq('status', 'pending').select()
+  if (!won || won.length !== 1) return json({ ok: true })
+
+  const nb = (prof.balance ?? 0) + amount
+  await admin.from('db_profiles').update({ balance: nb }).eq('user_id', userId)
+  await admin.from('db_txns').insert({ nick, label: 'пополнение · Lava', val: amount })
+  return json({ ok: true })
 })
