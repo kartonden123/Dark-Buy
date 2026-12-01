@@ -878,7 +878,7 @@ function go(v){
   for(var k=0;k<bs.length;k++)bs[k].classList.toggle('on',bs[k].getAttribute('data-v')===v);
   window.scrollTo(0,0);
   if(v==='feed')renderFeed();
-  if(v==='wallet')renderWallet();
+  if(v==='wallet'){renderWallet();loadTxns()}
   if(v==='my')renderMy();
   if(v==='profile')renderProfile();
   if(v==='settings')renderSettings();
@@ -1293,7 +1293,6 @@ function renderWallet(){
   $('#w-addr').innerHTML='<div class="addr">DC-адрес: '+DC_ADDR+'</div><button class="copy-btn" onclick="copyTxt(\''+DC_ADDR+'\',this)" aria-label="копировать">'+COPY_SVG+'</button>';
   $('#w-qr-addr').innerHTML='<div class="addr">'+DC_ADDR+'</div><button class="copy-btn" onclick="copyTxt(\''+DC_ADDR+'\',this)" aria-label="копировать">'+COPY_SVG+'</button>';
   drawQR($('#w-qr'),DC_ADDR);
-  loadTxns();
   var tx=txns();
   $('#w-txns').innerHTML=tx.length?tx.map(function(x){
     var v=x.v>0?'<span class="plus">+'+x.v+' DC</span>':(x.v<0?'<span class="minus">'+x.v+' DC</span>':'<span style="color:var(--dim)">—</span>');
