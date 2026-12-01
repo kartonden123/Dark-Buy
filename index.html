@@ -701,7 +701,7 @@ html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
     <div class="card panel" id="set-body"></div>
     <div class="card panel" style="margin-top:14px">
       <div class="set-row" style="border-bottom:none"><div><b>Данные аккаунта</b><div class="set-sub">ни имён, ни карт, ни почт — стереть можно в любой момент</div></div></div>
-      <button class="btn sm red" onclick="confirmWipe()">Стереть все данные</button>
+      <button class="btn sm red" onclick="confirmWipe()">Удалить аккаунт</button>
       <div class="set-sub" style="margin-top:12px">Dark Buy · Beta 1.0 · только легальные услуги · оплата — рубли через счёт площадки</div>
     </div>
   </section>
@@ -749,7 +749,7 @@ html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
   <div style="margin-top:6px">аккаунт — только ник: email скрыт, имена не собираются</div>
 </footer>
 
- onclick="if(event.target===this)closeModal()">
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
   <div class="modal" id="modal"></div>
 </div>
 <div id="toast"></div>
@@ -906,6 +906,11 @@ function go(v){
   var bs=document.querySelectorAll('#nav button,#bottombar button');
   for(var i=0;i<bs.length;i++)bs[i].onclick=function(){go(this.getAttribute('data-v'))};
 })();
+function timeLabel(o){
+  if(o.timeMode==='lesson')return (o.lesson||1)+'-й урок';
+  if(o.timeMode==='break')return 'перемена после '+(o.after||4)+'-го';
+  return o.exactTime||'--:--';
+}
 function priceLabel(o){return o.unit==='dc'?o.price+' DC':o.price+' ₽'}
 function totalRub(o){var b=o.unit==='dc'?o.price*10:o.price;return Math.round(o.urgent?b*1.5:b)}
 function statusHTML(o){var s=ST[o.status];return '<span class="status '+s[1]+'">'+s[0]+'</span>'}
@@ -1361,8 +1366,8 @@ function renderProfile(){
       '<div class="row" style="margin-top:14px">'+
         '<button class="btn sm ghost" onclick="regenAvatar()">[ ⟳ сменить аватар ]</button>'+
         '<button class="btn sm ghost" onclick="go(\'settings\')">[ Настройки ]</button>'+
-        '<button class="btn sm ghost" onclick="confirmLogout()">[ Выйти и стереть сессию ]</button>'+
-        '<button class="btn sm red" onclick="confirmWipe()">[ Удалить аккаунт и все данные ]</button>'+
+        '<button class="btn sm ghost" onclick="confirmLogout()">[ выйти из аккаунта ]</button>'+
+        '<button class="btn sm red" onclick="confirmWipe()">[ удалить аккаунт ]</button>'+
       '</div>'+
     '</div>'+
     '<div class="card panel" style="margin-top:14px"><div class="sec-title" style="margin:0 0 6px"><h2 style="font-size:14px">Отзывы обо мне</h2></div>'+
@@ -1379,21 +1384,25 @@ function regenAvatar(){
   renderProfile();toast('аватар обновлён');
 }
 function confirmLogout(){
-  showModal('<h3>Выйти из сессии?</h3><div class="sub">аккаунт и данные останутся — потом войдёшь снова</div>'+
+  showModal('<h3>Выйти из аккаунта?</h3><div class="sub">аккаунт и данные останутся — потом войдёшь снова</div>'+
     '<div class="row" style="margin-top:16px"><button class="btn" onclick="closeModal()">Остаться</button><button class="btn solid" onclick="logout()">Выйти</button></div>');
 }
 function confirmWipe(){
-  showModal('<h3>Стереть все данные?</h3><div class="sub">аккаунт и кошелёк удалятся безвозвратно. заказы останутся в ленте — они анонимные</div>'+
-    '<div class="row" style="margin-top:16px"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn red" onclick="wipeMe()">Стереть навсегда</button></div>');
+  showModal('<h3>Удалить аккаунт?</h3><div class="sub">аккаунт и кошелёк удалятся безвозвратно. заказы останутся в ленте — они анонимные</div>'+
+    '<div class="row" style="margin-top:16px"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn red" onclick="wipeMe()">Удалить навсегда</button></div>');
 }
 function logout(){
   if(sb){try{sb.auth.signOut()}catch(e){}}
   uid=null;localStorage.removeItem(LS_U);localStorage.removeItem(LS_GUEST);user=null;closeModal();go('home');openAuth();toast('сессия стёрта');
 }
 async function wipeMe(){
-  if(sb&&uid){
-    try{await sb.from('db_profiles').delete().eq('user_id',uid)}catch(e){}
-    try{if(user&&user.nick)await sb.from('db_txns').delete().eq('nick',user.nick)}catch(e){}
+  if(sb&&user&&user.nick){
+    try{
+      var r1=await sb.from('db_profiles').delete().eq('nick',user.nick);
+      if(r1&&r1.error)toast('профиль не удалён в базе — попробуй ещё раз',true);
+    }catch(e){}
+    try{await sb.from('db_txns').delete().eq('nick',user.nick)}catch(e){}
+    try{await sb.from('db_topups').delete().eq('nick',user.nick)}catch(e){}
   }
   if(sb){try{sb.auth.signOut()}catch(e){}}
   uid=null;localStorage.removeItem(LS_U);localStorage.removeItem(LS_GUEST);user=null;
@@ -1465,7 +1474,9 @@ function drawGateReg(){
 async function loginGoogle(){
   if(!sb){toast('supabase недоступен',true);return}
   try{
-    var r=await sb.auth.signInWithOAuth({provider:'google',redirectTo:location.origin+location.pathname});
+    var redir=location.origin+location.pathname;
+    if(location.hostname==='kartonden123.github.io'&&redir.indexOf('/Dark-Buy')<0)redir='https://kartonden123.github.io/Dark-Buy/';
+    var r=await sb.auth.signInWithOAuth({provider:'google',redirectTo:redir});
     if(r&&r.error){
       var m=String(r.error.message||'').toLowerCase();
       if(m.indexOf('provider')>=0||m.indexOf('unsupported')>=0||m.indexOf('invalid')>=0)toast('Google-вход ещё не подключён — войди по нику и PIN',true);
@@ -1563,6 +1574,7 @@ async function loginNick(){
       var au=await sb.auth.signInAnonymously();
       if(!au.error&&au.data.user)uid=au.data.user.id;
     }
+    if(uid){try{await sb.from('db_profiles').update({user_id:uid}).eq('nick',nick)}catch(e){}}
     user=mkLocalUser(res.data.nick,res.data.klass,pin,{s:res.data.avatar_s,c:res.data.avatar_c},res.data.balance||0);
     user.joined=res.data.joined?new Date(res.data.joined).getTime():now();
     saveUser();closeAuth();
