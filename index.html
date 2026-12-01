@@ -493,6 +493,26 @@ html{-webkit-text-size-adjust:100%}
   .tabs{margin-bottom:16px}
   .txn{font-size:13px}
 }
+
+/* ===== burger menu + no horizontal scroll ===== */
+html{overflow-x:hidden}
+body{overflow-x:clip}
+#burger{display:none;width:38px;height:38px;border-radius:var(--rs);border:1px solid transparent;background:none;color:var(--dim);cursor:pointer;flex:none;align-items:center;justify-content:center;padding:0;transition:color .15s,background .15s}
+#burger:hover{color:var(--txt);background:var(--bg3)}
+#burger svg{width:20px;height:20px}
+#burger path{transform-origin:center;transition:transform .18s,opacity .15s}
+#burger.open .b1{transform:translateY(5px) rotate(45deg)}
+#burger.open .b2{opacity:0}
+#burger.open .b3{transform:translateY(-5px) rotate(-45deg)}
+@media (max-width:760px){
+  #burger{display:inline-flex}
+  nav{position:absolute;top:100%;left:0;right:0;z-index:60;order:0;width:auto;margin:0;display:none;flex-direction:column;gap:2px;padding:10px 14px 14px;background:var(--bg2);border-bottom:1px solid var(--line);box-shadow:var(--shadow-lg)}
+  nav.open{display:flex;animation:navIn .18s ease both}
+  nav button{width:100%;text-align:left;padding:12px 14px;font-size:15px;border-radius:var(--rs);background:none;flex:none}
+  nav button.on{background:var(--bg3);color:var(--txt)}
+  html[data-theme="dark"] nav button.on{background:var(--bg3);color:var(--txt)}
+}
+@keyframes navIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -514,6 +534,7 @@ html{-webkit-text-size-adjust:100%}
     <div class="spacer"></div>
     <span class="conn" id="conn"><span class="dot"></span><span id="conn-txt">демо</span></span>
     <button id="theme-btn" aria-label="Тема"></button>
+    <button id="burger" aria-label="Меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="b1" d="M4 7h16"/><path class="b2" d="M4 12h16"/><path class="b3" d="M4 17h16"/></svg></button>
     <button id="set-btn" aria-label="Настройки" onclick="go('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
 </header>
@@ -1655,7 +1676,21 @@ function initDropdowns(root){
   })(sels[i]);
 }
 document.addEventListener('click',closeDropdowns);
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDropdowns();closeModal();closeAuth()}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDropdowns();closeModal();closeAuth();var _b=document.getElementById('burger'),_n=document.getElementById('nav');if(_b&&_n){_b.classList.remove('open');_n.classList.remove('open')}}});
+(function(){
+  var bg=document.getElementById('burger'),nv=document.getElementById('nav');
+  if(!bg||!nv)return;
+  bg.addEventListener('click',function(e){
+    e.stopPropagation();
+    var open=nv.classList.toggle('open');
+    bg.classList.toggle('open',open);
+  });
+  document.addEventListener('click',function(e){
+    if(nv.classList.contains('open')&&!nv.contains(e.target)&&!bg.contains(e.target)){nv.classList.remove('open');bg.classList.remove('open')}
+  });
+  var nbs=nv.querySelectorAll('button');
+  for(var bi=0;bi<nbs.length;bi++)nbs[bi].addEventListener('click',function(){nv.classList.remove('open');bg.classList.remove('open')});
+})();
 (function(){
   var fids=['f-class','f-time','f-pay','f-urgent'];
   for(var fi=0;fi<fids.length;fi++)document.getElementById(fids[fi]).addEventListener('change',renderFeed);
