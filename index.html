@@ -298,6 +298,22 @@ html[data-theme="dark"] .payopts button.on{background:rgba(244,244,245,.1);color
 .mclose:hover{color:var(--txt);background:var(--line)}
 .auth-card h2{color:var(--txt);font-size:19px;margin-bottom:6px;font-weight:700}
 .auth-card .sub{color:var(--dim);font-size:13.5px;margin-bottom:20px;line-height:1.6}
+/* ===== auth gate page ===== */
+#gate{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+#gate.on{display:flex}
+#gate::before{content:'';position:fixed;inset:0;background:var(--bg);opacity:.55;z-index:-1}
+.gate-card{position:relative;width:100%;max-width:396px;margin:auto;background:var(--glass);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border:1px solid var(--glass-line);border-radius:22px;box-shadow:var(--shadow-lg);padding:32px 28px;animation:gateIn .4s cubic-bezier(.2,.9,.3,1) both}
+@keyframes gateIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.gate-logo{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--txt);font-weight:800;font-size:21px;letter-spacing:-.02em}
+.gate-logo .mark{width:36px;height:36px;border-radius:11px;background:var(--txt);color:var(--bg);display:flex;align-items:center;justify-content:center;flex:none}
+.gate-tag{text-align:center;color:var(--dim);font-size:13.5px;line-height:1.6;margin:10px 0 22px}
+.gate-tabs{display:flex;gap:4px;background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:18px}
+.gate-tabs button{flex:1;padding:9px 0;border:none;background:transparent;color:var(--dim);font:inherit;font-size:13.5px;font-weight:600;border-radius:9px;cursor:pointer;transition:color .15s,background .15s}
+.gate-tabs button.on{background:var(--bg2);color:var(--txt);box-shadow:var(--shadow-md)}
+.gate-or{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:12px;margin:16px 0}
+.gate-or:before,.gate-or:after{content:'';flex:1;height:1px;background:var(--line)}
+html[data-glass="off"] .gate-card{background:var(--bg2);backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(max-width:480px){.gate-card{padding:26px 20px;border-radius:18px}}
 .avatar-pick{display:flex;align-items:center;gap:14px;margin-bottom:20px}
 
 /* ===== chat ===== */
@@ -518,6 +534,19 @@ html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
 <body>
 
 <div id="bgfx"><i></i><i></i><i></i></div>
+
+<div id="gate" class="on">
+  <div class="gate-card">
+    <div class="gate-logo"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg></span>Dark Buy</div>
+    <div class="gate-tag">закрытая площадка заказов внутри школы<br>вход — по Google или нику с PIN-кодом</div>
+    <div class="gate-tabs">
+      <button id="gt-login" class="on" onclick="gateTab('login')">Вход</button>
+      <button id="gt-reg" onclick="gateTab('reg')">Регистрация</button>
+    </div>
+    <div id="gate-body"></div>
+  </div>
+</div>
+
 <header>
   <div class="topbar">
     <div class="logo" onclick="go('home')"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg></span>Dark Buy</div>
@@ -732,8 +761,7 @@ html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
   <button data-v="profile"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span>Аккаунт</button>
 </div>
 
-<div class="overlay" id="auth-overlay">
-  <div class="modal auth-card" id="auth-modal"></div>
+
 </div>
 
 <script>
@@ -765,6 +793,7 @@ var PAY={cash:'наличные (старый заказ)',crypto:'крипта 
 var TIME={lesson:'во время урока',break:'на перемене',exact:'точное время'};
 
 var LS_U='dbuy_user';
+var LS_GUEST='dbuy_guest';
 var SUPA_URL='https://jnpndtlpsucsxhzjzqnl.supabase.co';
 var SUPA_KEY='sb_publishable_2ECP-xx_9h7EX9sKKCPS8w_CtQdB9sr';
 var sb=null,uid=null,dbOrders=[],dbTxns=[];
@@ -1349,7 +1378,7 @@ function confirmWipe(){
 }
 function logout(){
   if(sb){try{sb.auth.signOut()}catch(e){}}
-  uid=null;localStorage.removeItem(LS_U);user=null;closeModal();go('home');openAuth();toast('сессия стёрта');
+  uid=null;localStorage.removeItem(LS_U);localStorage.removeItem(LS_GUEST);user=null;closeModal();go('home');openAuth();toast('сессия стёрта');
 }
 async function wipeMe(){
   if(sb&&uid){
@@ -1357,39 +1386,55 @@ async function wipeMe(){
     try{if(user&&user.nick)await sb.from('db_txns').delete().eq('nick',user.nick)}catch(e){}
   }
   if(sb){try{sb.auth.signOut()}catch(e){}}
-  uid=null;localStorage.removeItem(LS_U);user=null;
+  uid=null;localStorage.removeItem(LS_U);localStorage.removeItem(LS_GUEST);user=null;
   dbTxns=[];rebuild();renderFeed();updateStats();
   closeModal();closeAuth();go('home');openAuth();toast('аккаунт и данные удалены');
 }
 
+var gateTabCur='login';
+var gateDismissed=false;
+var G_ICON='<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.3 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.4-5.6l-7.5-5.8c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.7-3.8-13.6-9.2l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 function openAuth(){
-  regAv=makeAvatar('reg-'+now());
-  $('#auth-overlay').classList.add('open');
+  gateDismissed=false;
+  $('#gate').classList.add('on');
   document.body.style.overflow='hidden';
-  drawAuth();
+  gateTab(gateTabCur==='reg'?'reg':'login');
 }
-function closeAuth(){$('#auth-overlay').classList.remove('open');document.body.style.overflow=''}
-function drawAuth(){
-  $('#auth-modal').innerHTML=
-    '<h2>Dark Buy</h2>'+
-    '<div class="sub">лента открыта всем · покупать и продавать — после входа</div>'+
-    '<button class="btn solid" style="width:100%;background:#fff;color:#111;border-color:#fff;display:flex;align-items:center;justify-content:center;gap:9px" onclick="loginGoogle()">'+
-    '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.3 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.4-5.6l-7.5-5.8c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.7-3.8-13.6-9.2l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>'+
-    'Продолжить с Google</button>'+
-    '<button class="btn violet" style="width:100%;margin-top:8px" onclick="drawNickAuth()">войти по нику и PIN</button>'+
-    '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeAuth()">просто посмотреть без входа</button>';
+function closeAuth(){
+  gateDismissed=true;
+  $('#gate').classList.remove('on');
+  document.body.style.overflow='';
 }
-function drawNickAuth(){
-  $('#auth-modal').innerHTML=
-    '<h2>Ник + PIN</h2>'+
-    '<div class="sub">без почты и телефона · вход или создание аккаунта</div>'+
+function gateTab(t){
+  gateTabCur=t;
+  $('#gt-login').classList.toggle('on',t==='login');
+  $('#gt-reg').classList.toggle('on',t==='reg');
+  if(t==='login')drawGateLogin();else drawGateReg();
+}
+function guestEnter(){
+  try{localStorage.setItem(LS_GUEST,'1')}catch(e){}
+  closeAuth();
+  toast('просмотр без входа — покупать и продавать можно после входа');
+}
+function drawGateLogin(){
+  $('#gate-body').innerHTML=
+    '<button class="btn solid" style="width:100%;background:#fff;color:#111;border-color:#fff;display:flex;align-items:center;justify-content:center;gap:9px" onclick="loginGoogle()">'+G_ICON+'Продолжить с Google</button>'+
+    '<div class="gate-or">или</div>'+
+    '<div class="field"><label>Никнейм</label><input id="r-nick" maxlength="16" placeholder="void_7B"></div>'+
+    '<div class="field"><label>PIN-код <span style="color:var(--dim)">(4-6 цифр)</span></label><input id="r-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" onkeydown="if(event.key===\'Enter\')loginNick()"></div>'+
+    '<button class="btn violet" style="width:100%" onclick="loginNick()">Войти</button>'+
+    '<button class="btn ghost" style="width:100%;margin-top:10px" onclick="guestEnter()">посмотреть без входа</button>';
+}
+function drawGateReg(){
+  regAv=makeAvatar('reg-'+now());
+  $('#gate-body').innerHTML=
+    '<div class="avatar-pick">'+avatarHTML(regAv)+'<div style="font-size:12px;color:var(--dim)">аватар сгенерирован автоматически</div></div>'+
     '<div class="field"><label>Никнейм <b>*</b> <span style="color:var(--dim)">(a-z, 0-9, _, 3-16)</span></label><input id="r-nick" maxlength="16" placeholder="void_7B"></div>'+
     '<div class="field"><label>Класс <b>*</b></label><select id="r-class">'+CLASSES.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></div>'+
     '<div class="field"><label>PIN-код <b>*</b> <span style="color:var(--dim)">(4-6 цифр)</span></label><input id="r-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" onkeydown="if(event.key===\'Enter\')register()"></div>'+
-    '<button class="btn solid" style="width:100%" onclick="register()">[ Создать аккаунт ]</button>'+
-    '<button class="btn violet" style="width:100%;margin-top:8px" onclick="loginNick()">войти по нику и PIN</button>'+
-    '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="drawAuth()">← назад</button>';
-  initDropdowns($('#auth-modal'));
+    '<button class="btn solid" style="width:100%" onclick="register()">Создать аккаунт</button>'+
+    '<button class="btn ghost" style="width:100%;margin-top:10px" onclick="guestEnter()">посмотреть без входа</button>';
+  initDropdowns($('#gate-body'));
 }
 async function loginGoogle(){
   if(!sb){toast('supabase недоступен',true);return}
@@ -1413,16 +1458,19 @@ async function checkGoogleProfile(){
   }catch(e){}
 }
 function drawFinishSignup(){
-  $('#auth-overlay').classList.add('open');
+  gateTabCur='finish';
+  $('#gate').classList.add('on');
   document.body.style.overflow='hidden';
-  $('#auth-modal').innerHTML=
-    '<h2>Последний шаг</h2>'+
-    '<div class="sub">email нигде не показывается · другие видят только ник</div>'+
+  $('#gt-login').classList.remove('on');
+  $('#gt-reg').classList.remove('on');
+  $('#gate-body').innerHTML=
+    '<h2 style="font-size:19px;font-weight:700;color:var(--txt);text-align:center;margin-bottom:6px">Последний шаг</h2>'+
+    '<div class="gate-tag" style="margin-top:0">email нигде не показывается · другие видят только ник</div>'+
     '<div class="avatar-pick">'+avatarHTML(makeAvatar('g-'+(uid||'x')))+'<div style="font-size:12px;color:var(--dim)">аватар сгенерирован автоматически</div></div>'+
     '<div class="field"><label>Никнейм <b>*</b> <span style="color:var(--dim)">(a-z, 0-9, _, 3-16)</span></label><input id="r-nick" maxlength="16" placeholder="void_7B"></div>'+
     '<div class="field"><label>Класс <b>*</b></label><select id="r-class">'+CLASSES.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></div>'+
-    '<button class="btn solid" style="width:100%" onclick="finishSignup()">[ Начать ]</button>';
-  initDropdowns($('#auth-modal'));
+    '<button class="btn solid" style="width:100%;margin-top:4px" onclick="finishSignup()">Начать</button>';
+  initDropdowns($('#gate-body'));
 }
 async function finishSignup(){
   if(!sb){toast('supabase недоступен',true);return}
@@ -1657,6 +1705,10 @@ function initRealtime(){
   }catch(e){}
 }
 (async function boot(){
+  try{
+    if(localStorage.getItem(LS_U)||localStorage.getItem(LS_GUEST))$('#gate').classList.remove('on');
+    else if(!user)drawGateLogin();
+  }catch(e){}
   if(sb){
     try{
       var s=await sb.auth.getSession();
@@ -1672,6 +1724,7 @@ function initRealtime(){
   booted=true;
   await loadTxns();
   checkLavaReturn();
+  if(!user&&!uid&&!localStorage.getItem(LS_GUEST)&&!gateDismissed)openAuth();
   setInterval(syncOrders,30000);
 })();
 </script>
