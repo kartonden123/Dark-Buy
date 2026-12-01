@@ -84,14 +84,15 @@ html[data-theme="dark"] footer .disc{background:rgba(161,161,170,.08)}
 
 /* ===== living background ===== */
 #bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-#bgfx i{position:absolute;border-radius:50%;filter:blur(80px)}
-#bgfx i:nth-child(1){width:58vmax;height:58vmax;left:-18vmax;top:-22vmax;background:radial-gradient(circle at 35% 35%,rgba(17,17,19,.12),transparent 65%);animation:drift1 34s ease-in-out infinite alternate}
-#bgfx i:nth-child(2){width:52vmax;height:52vmax;right:-16vmax;top:30vh;background:radial-gradient(circle at 60% 40%,rgba(82,82,91,.10),transparent 65%);animation:drift2 41s ease-in-out infinite alternate}
-#bgfx i:nth-child(3){width:46vmax;height:46vmax;left:22vw;bottom:-24vmax;background:radial-gradient(circle at 50% 50%,rgba(17,17,19,.09),transparent 65%);animation:drift3 47s ease-in-out infinite alternate}
-html[data-theme="dark"] #bgfx i:nth-child(1){background:radial-gradient(circle at 35% 35%,rgba(244,244,245,.06),transparent 65%)}
-html[data-theme="dark"] #bgfx i:nth-child(2){background:radial-gradient(circle at 60% 40%,rgba(161,161,170,.05),transparent 65%)}
-html[data-theme="dark"] #bgfx i:nth-child(3){background:radial-gradient(circle at 50% 50%,rgba(244,244,245,.05),transparent 65%)}
+#bgfx i{position:absolute;border-radius:50%}
+#bgfx i:nth-child(1){width:58vmax;height:58vmax;left:-18vmax;top:-22vmax;background:radial-gradient(circle at 35% 35%,rgba(17,17,19,.10),transparent 60%);animation:drift1 34s ease-in-out infinite alternate}
+#bgfx i:nth-child(2){width:52vmax;height:52vmax;right:-16vmax;top:30vh;background:radial-gradient(circle at 60% 40%,rgba(82,82,91,.08),transparent 60%);animation:drift2 41s ease-in-out infinite alternate}
+#bgfx i:nth-child(3){width:46vmax;height:46vmax;left:22vw;bottom:-24vmax;background:radial-gradient(circle at 50% 50%,rgba(17,17,19,.07),transparent 60%);animation:drift3 47s ease-in-out infinite alternate}
+html[data-theme="dark"] #bgfx i:nth-child(1){background:radial-gradient(circle at 35% 35%,rgba(244,244,245,.05),transparent 60%)}
+html[data-theme="dark"] #bgfx i:nth-child(2){background:radial-gradient(circle at 60% 40%,rgba(161,161,170,.04),transparent 60%)}
+html[data-theme="dark"] #bgfx i:nth-child(3){background:radial-gradient(circle at 50% 50%,rgba(244,244,245,.04),transparent 60%)}
 @keyframes drift1{to{transform:translate(16vmax,12vmax) scale(1.18)}}
+@media(prefers-reduced-motion:reduce){#bgfx i{animation:none!important}}
 @keyframes drift2{to{transform:translate(-13vmax,-9vmax) scale(1.12)}}
 @keyframes drift3{to{transform:translate(10vmax,-14vmax) scale(1.15)}}
 
@@ -580,7 +581,7 @@ html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
       </div>
       <div class="hero-stats">
         <div><div class="n" id="st-orders">0</div><div class="l">активных заказов</div></div>
-        <div><div class="n" id="st-exec">0</div><div class="l">исполнителей online</div></div>
+        <div><div class="n" id="st-exec">0</div><div class="l">выполнено заказов</div></div>
         <div><div class="n">100%</div><div class="l">оплата через счёт площадки</div></div>
         <div><div class="n">3%</div><div class="l">комиссия площадки</div></div>
       </div>
@@ -809,6 +810,16 @@ function loadLocal(){
 }
 function saveUser(){localStorage.setItem(LS_U,JSON.stringify(user))}
 function rebuild(){orders=dbOrders.slice().sort(function(a,b){return b.createdAt-a.createdAt})}
+function updateStats(){
+  var n=0,d=0;
+  for(var i=0;i<orders.length;i++){
+    if(orders[i].status==='pending'||orders[i].status==='working')n++;
+    if(orders[i].status==='confirmed'||orders[i].status==='completed')d++;
+  }
+  var so=$('#st-orders'),se=$('#st-exec');
+  if(so)so.textContent=n;
+  if(se)se.textContent=d;
+}
 function isMock(o){return false}
 async function sha256(t){
   var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
