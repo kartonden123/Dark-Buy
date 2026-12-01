@@ -264,3 +264,10 @@ begin
   update db_orders set status = 'confirmed' where id = p_order_id;
 end;
 $$;
+
+-- ===== Allow users to delete their own profile and transactions (account wipe) =====
+drop policy if exists p_del on db_profiles;
+create policy p_del on db_profiles for delete to authenticated using (auth.uid() = user_id);
+
+drop policy if exists t_del on db_txns;
+create policy t_del on db_txns for delete to authenticated using (true);

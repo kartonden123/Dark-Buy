@@ -1314,17 +1314,22 @@ function confirmLogout(){
     '<div class="row" style="margin-top:16px"><button class="btn" onclick="closeModal()">Остаться</button><button class="btn solid" onclick="logout()">Выйти</button></div>');
 }
 function confirmWipe(){
-  showModal('<h3>Стереть все данные?</h3><div class="sub">аккаунт, заказы и кошелёк на этом устройстве будут удалены безвозвратно</div>'+
+  showModal('<h3>Стереть все данные?</h3><div class="sub">аккаунт и кошелёк удалятся безвозвратно. заказы останутся в ленте — они анонимные</div>'+
     '<div class="row" style="margin-top:16px"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn red" onclick="wipeMe()">Стереть навсегда</button></div>');
 }
 function logout(){
   if(sb){try{sb.auth.signOut()}catch(e){}}
   uid=null;localStorage.removeItem(LS_U);user=null;closeModal();go('home');openAuth();toast('сессия стёрта');
 }
-function wipeMe(){
-  localStorage.removeItem(LS_U);
-  user=null;uid=null;rebuild();renderFeed();updateStats();
-  closeModal();closeAuth();go('home');openAuth();toast('все данные удалены из браузера');
+async function wipeMe(){
+  if(sb&&uid){
+    try{await sb.from('db_profiles').delete().eq('user_id',uid)}catch(e){}
+    try{if(user&&user.nick)await sb.from('db_txns').delete().eq('nick',user.nick)}catch(e){}
+  }
+  if(sb){try{sb.auth.signOut()}catch(e){}}
+  uid=null;localStorage.removeItem(LS_U);user=null;
+  dbTxns=[];rebuild();renderFeed();updateStats();
+  closeModal();closeAuth();go('home');openAuth();toast('аккаунт и данные удалены');
 }
 
 function openAuth(){
