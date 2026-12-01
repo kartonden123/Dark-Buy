@@ -4,7 +4,7 @@
 // lava.top API: POST https://gate.lava.top/api/v3/invoice (header X-Api-Key)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const SITE = 'https://darkbuy-six.vercel.app/'
+const SITE = 'https://kartonden123.github.io/Dark-Buy/'
 const ALLOW = ['https://darkbuy-six.vercel.app/', 'https://kartonden123.github.io/Dark-Buy/']
 
 function norm(u: unknown): string | null {
