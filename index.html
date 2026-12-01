@@ -288,7 +288,7 @@ html[data-theme="dark"] .payopts button.on{background:rgba(244,244,245,.1);color
 .overlay{position:fixed;inset:0;background:rgba(15,17,23,.5);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;pointer-events:none;transition:opacity .2s}
 .overlay.open{opacity:1;pointer-events:auto}
 .modal{
-  width:100%;max-width:580px;max-height:92vh;overflow-y:auto;position:relative;
+  width:100%;max-width:580px;max-height:92vh;overflow-y:auto;position:relative;overscroll-behavior:contain;
   background:var(--glass);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border-color:var(--glass-line);box-shadow:var(--shadow-lg);border:1px solid var(--line);border-radius:20px;
   padding:36px;
   transform:translateY(10px) scale(.99);transition:transform .2s;
@@ -299,10 +299,9 @@ html[data-theme="dark"] .payopts button.on{background:rgba(244,244,245,.1);color
 .auth-card h2{color:var(--txt);font-size:19px;margin-bottom:6px;font-weight:700}
 .auth-card .sub{color:var(--dim);font-size:13.5px;margin-bottom:20px;line-height:1.6}
 /* ===== auth gate page ===== */
-#gate{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+#gate{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:18px;overflow-y:auto;background:var(--bg);overscroll-behavior:contain}
 #gate.on{display:flex}
-#gate::before{content:'';position:fixed;inset:0;background:var(--bg);opacity:.55;z-index:-1}
-.gate-card{position:relative;width:100%;max-width:396px;margin:auto;background:var(--glass);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border:1px solid var(--glass-line);border-radius:22px;box-shadow:var(--shadow-lg);padding:32px 28px;animation:gateIn .4s cubic-bezier(.2,.9,.3,1) both}
+.gate-card{position:relative;width:100%;max-width:396px;margin:auto;background:var(--glass);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border:1px solid var(--glass-line);border-radius:22px;box-shadow:var(--shadow-lg);padding:32px 28px;animation:gateIn .4s cubic-bezier(.2,.9,.3,1) both;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain}
 @keyframes gateIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 .gate-logo{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--txt);font-weight:800;font-size:21px;letter-spacing:-.02em}
 .gate-logo .mark{width:36px;height:36px;border-radius:11px;background:var(--txt);color:var(--bg);display:flex;align-items:center;justify-content:center;flex:none}
@@ -962,13 +961,13 @@ async function openOrder(id){
   purgeChat(o);
   drawModal(o);
   $('#overlay').classList.add('open');
-  document.body.style.overflow='hidden';
+  lockScroll();
   $('#pay-line').textContent=payStatusText(o);
   renderChat(o);
   await loadMsgs(o);
   if(modalOrderId===id)renderChat(o);
 }
-function closeModal(){$('#overlay').classList.remove('open');modalOrderId=null;document.body.style.overflow=''}
+function closeModal(){$('#overlay').classList.remove('open');modalOrderId=null;unlockScroll()}
 function payStatusText(o){
   if(o.pay&&o.pay!=='escrow')return 'старый заказ ('+(PAY[o.pay]||'legacy')+') — оплата теперь только с баланса площадки';
   if(o.status==='pending'||o.status==='working')return 'деньги ещё у тебя · спишутся при оплате заказа';
@@ -1391,19 +1390,35 @@ async function wipeMe(){
   closeModal();closeAuth();go('home');openAuth();toast('аккаунт и данные удалены');
 }
 
+var _lockN=0,_lockY=0;
+function lockScroll(){
+  if(++_lockN>1)return;
+  _lockY=window.pageYOffset||document.documentElement.scrollTop||0;
+  document.body.style.position='fixed';
+  document.body.style.top=(-_lockY)+'px';
+  document.body.style.left='0';document.body.style.right='0';document.body.style.width='100%';
+  document.body.style.overflow='hidden';
+}
+function unlockScroll(){
+  if(_lockN>0)_lockN--;
+  if(_lockN>0)return;
+  document.body.style.position='';document.body.style.top='';document.body.style.left='';document.body.style.right='';document.body.style.width='';
+  document.body.style.overflow='';
+  window.scrollTo(0,_lockY);
+}
 var gateTabCur='login';
 var gateDismissed=false;
 var G_ICON='<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.3 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.4-5.6l-7.5-5.8c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.7-3.8-13.6-9.2l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 function openAuth(){
   gateDismissed=false;
   $('#gate').classList.add('on');
-  document.body.style.overflow='hidden';
+  lockScroll();
   gateTab(gateTabCur==='reg'?'reg':'login');
 }
 function closeAuth(){
   gateDismissed=true;
   $('#gate').classList.remove('on');
-  document.body.style.overflow='';
+  unlockScroll();
 }
 function gateTab(t){
   gateTabCur=t;
@@ -1460,7 +1475,7 @@ async function checkGoogleProfile(){
 function drawFinishSignup(){
   gateTabCur='finish';
   $('#gate').classList.add('on');
-  document.body.style.overflow='hidden';
+  lockScroll();
   $('#gt-login').classList.remove('on');
   $('#gt-reg').classList.remove('on');
   $('#gate-body').innerHTML=
@@ -1542,7 +1557,7 @@ async function loginNick(){
 function showModal(html){
   $('#modal').innerHTML='<button class="mclose" onclick="closeModal()">✕</button>'+html;
   $('#overlay').classList.add('open');
-  document.body.style.overflow='hidden';
+  lockScroll();
 }
 
 var SET={anim:true,glass:true,density:'normal'};
