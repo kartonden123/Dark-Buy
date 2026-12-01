@@ -513,6 +513,13 @@ body{overflow-x:clip}
   html[data-theme="dark"] nav button.on{background:var(--bg3);color:var(--txt)}
 }
 @keyframes navIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* danger buttons — real red */
+:root{--danger:#dc2626}
+html[data-theme="dark"]{--danger:#ef4444}
+.btn.red{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.red:hover{background:#b91c1c;border-color:#b91c1c}
+html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
 </style>
 </head>
 <body>
@@ -699,7 +706,7 @@ body{overflow-x:clip}
     <div class="card panel" id="set-body"></div>
     <div class="card panel" style="margin-top:14px">
       <div class="set-row" style="border-bottom:none"><div><b>Данные аккаунта</b><div class="set-sub">ни имён, ни карт, ни почт — стереть можно в любой момент</div></div></div>
-      <button class="btn sm red" onclick="wipeMe()">Стереть все данные</button>
+      <button class="btn sm red" onclick="confirmWipe()">Стереть все данные</button>
       <div class="set-sub" style="margin-top:12px">Dark Buy · Beta 1.0 · платежи — учебная симуляция</div>
     </div>
   </section>
@@ -1475,8 +1482,8 @@ function renderProfile(){
       '<div class="row" style="margin-top:14px">'+
         '<button class="btn sm ghost" onclick="regenAvatar()">[ ⟳ сменить аватар ]</button>'+
         '<button class="btn sm ghost" onclick="go(\'settings\')">[ Настройки ]</button>'+
-        '<button class="btn sm ghost" onclick="logout()">[ Выйти и стереть сессию ]</button>'+
-        '<button class="btn sm red" onclick="wipeMe()">[ Удалить аккаунт и все данные ]</button>'+
+        '<button class="btn sm ghost" onclick="confirmLogout()">[ Выйти и стереть сессию ]</button>'+
+        '<button class="btn sm red" onclick="confirmWipe()">[ Удалить аккаунт и все данные ]</button>'+
       '</div>'+
     '</div>'+
     '<div class="card panel" style="margin-top:14px"><div class="sec-title" style="margin:0 0 6px"><h2 style="font-size:14px">Отзывы обо мне</h2></div>'+
@@ -1491,6 +1498,14 @@ function regenAvatar(){
   user.av=makeAvatar(user.nick+'-'+now());saveUser();
   if(sb){try{sb.from('db_profiles').update({avatar_s:user.av.s,avatar_c:user.av.c}).eq('nick',user.nick)}catch(e){}}
   renderProfile();toast('аватар обновлён');
+}
+function confirmLogout(){
+  showModal('<h3>Выйти из сессии?</h3><div class="sub">аккаунт и данные останутся — потом войдёшь по нику и PIN</div>'+
+    '<div class="row" style="margin-top:16px"><button class="btn" onclick="closeModal()">Остаться</button><button class="btn solid" onclick="logout()">Выйти</button></div>');
+}
+function confirmWipe(){
+  showModal('<h3>Стереть все данные?</h3><div class="sub">аккаунт, заказы и кошелёк на этом устройстве будут удалены безвозвратно</div>'+
+    '<div class="row" style="margin-top:16px"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn red" onclick="wipeMe()">Стереть навсегда</button></div>');
 }
 function logout(){
   if(sb){try{sb.auth.signOut()}catch(e){}}
