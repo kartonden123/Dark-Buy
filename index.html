@@ -1550,7 +1550,9 @@ async function register(){
       var ins=await sb.from('db_profiles').insert({user_id:uid,nick:nick,klass:klass,pin_hash:hash,avatar_s:regAv.s,avatar_c:regAv.c,balance:0});
       if(ins.error)throw ins.error;
     }catch(e){
-      if(e&&e.message&&String(e.message).indexOf('duplicate')>=0){toast('такой ник уже занят',true);return}
+      var em=(e&&e.message)?String(e.message):'';
+      if(em.indexOf('duplicate')>=0){toast('такой ник уже занят',true);return}
+      toast('не удалось создать аккаунт: '+(em||'ошибка сети')+' — попробуй ещё раз',true);return;
     }
   }
   user=mkLocalUser(nick,klass,pin,regAv,0);
