@@ -530,6 +530,13 @@ html[data-theme="dark"]{--danger:#ef4444}
 html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
 
 </style>
+<script>
+(function(){
+  if(location.hostname==='kartonden123.github.io'&&location.pathname.indexOf('/Dark-Buy')!==0){
+    location.replace('https://kartonden123.github.io/Dark-Buy/'+location.search+location.hash);
+  }
+})();
+</script>
 </head>
 <body>
 
@@ -544,6 +551,7 @@ html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
       <button id="gt-reg" onclick="gateTab('reg')">Регистрация</button>
     </div>
     <div id="gate-body"></div>
+    <div style="margin-top:14px;text-align:center;font-size:11px;color:var(--dim)">v3</div>
   </div>
 </div>
 
@@ -1550,7 +1558,9 @@ async function register(){
       var ins=await sb.from('db_profiles').insert({user_id:uid,nick:nick,klass:klass,pin_hash:hash,avatar_s:regAv.s,avatar_c:regAv.c,balance:0});
       if(ins.error)throw ins.error;
     }catch(e){
-      if(e&&e.message&&String(e.message).indexOf('duplicate')>=0){toast('такой ник уже занят',true);return}
+      var em=(e&&e.message)?String(e.message):'';
+      if(em.indexOf('duplicate')>=0){toast('такой ник уже занят',true);return}
+      toast('не удалось создать аккаунт: '+(em||'ошибка сети')+' — попробуй ещё раз',true);return;
     }
   }
   user=mkLocalUser(nick,klass,pin,regAv,0);
@@ -1565,14 +1575,15 @@ async function loginNick(){
   if(!/^[a-zA-Z0-9_]{3,16}$/.test(nick)||!/^\d{4,6}$/.test(pin)){toast('заполни ник и PIN',true);return}
   var ph=await sha256(pin);
   try{
+    if(!uid){
+      var au=await sb.auth.signInAnonymously();
+      if(au.error)throw au.error;
+      uid=au.data.user.id;
+    }
     var res=await sb.from('db_profiles').select('*').eq('nick',nick).maybeSingle();
     if(!res.data){toast('ник не найден',true);return}
     var hash=ph;
     if(res.data.pin_hash!==hash){toast('неверный PIN',true);return}
-    if(!uid){
-      var au=await sb.auth.signInAnonymously();
-      if(!au.error&&au.data.user)uid=au.data.user.id;
-    }
     if(uid){try{await sb.from('db_profiles').update({user_id:uid}).eq('nick',nick)}catch(e){}}
     user=mkLocalUser(res.data.nick,res.data.klass,pin,{s:res.data.avatar_s,c:res.data.avatar_c},res.data.balance||0);
     user.joined=res.data.joined?new Date(res.data.joined).getTime():now();
