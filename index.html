@@ -1567,14 +1567,15 @@ async function loginNick(){
   if(!/^[a-zA-Z0-9_]{3,16}$/.test(nick)||!/^\d{4,6}$/.test(pin)){toast('заполни ник и PIN',true);return}
   var ph=await sha256(pin);
   try{
+    if(!uid){
+      var au=await sb.auth.signInAnonymously();
+      if(au.error)throw au.error;
+      uid=au.data.user.id;
+    }
     var res=await sb.from('db_profiles').select('*').eq('nick',nick).maybeSingle();
     if(!res.data){toast('ник не найден',true);return}
     var hash=ph;
     if(res.data.pin_hash!==hash){toast('неверный PIN',true);return}
-    if(!uid){
-      var au=await sb.auth.signInAnonymously();
-      if(!au.error&&au.data.user)uid=au.data.user.id;
-    }
     if(uid){try{await sb.from('db_profiles').update({user_id:uid}).eq('nick',nick)}catch(e){}}
     user=mkLocalUser(res.data.nick,res.data.klass,pin,{s:res.data.avatar_s,c:res.data.avatar_c},res.data.balance||0);
     user.joined=res.data.joined?new Date(res.data.joined).getTime():now();
