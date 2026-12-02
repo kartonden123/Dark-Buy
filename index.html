@@ -530,6 +530,13 @@ html[data-theme="dark"]{--danger:#ef4444}
 html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
 
 </style>
+<script>
+(function(){
+  if(location.hostname==='kartonden123.github.io'&&location.pathname.indexOf('/Dark-Buy')!==0){
+    location.replace('https://kartonden123.github.io/Dark-Buy/'+location.search+location.hash);
+  }
+})();
+</script>
 </head>
 <body>
 
@@ -544,6 +551,7 @@ html[data-theme="dark"] .btn.red:hover{background:#f87171;border-color:#f87171}
       <button id="gt-reg" onclick="gateTab('reg')">Регистрация</button>
     </div>
     <div id="gate-body"></div>
+    <div style="margin-top:14px;text-align:center;font-size:11px;color:var(--dim)">v3</div>
   </div>
 </div>
 
